@@ -85,6 +85,22 @@ export const HighwayEnvironmentAssets: React.FC = () => {
     []
   );
 
+  // Sightline clearance helper so trees/streetlights never occlude billboard viewing cones
+  const isSightlineClear = (t: number, side: number) => {
+    for (let km = 1; km <= 7; km++) {
+      const tKm = km / 7.0;
+      if (km === 7) {
+        if (t >= 0.965) return false;
+        continue;
+      }
+      const bSide = km % 2 === 1 ? -1 : 1;
+      if (side === bSide && t >= tKm - 0.03 && t <= tKm + 0.015) {
+        return false;
+      }
+    }
+    return true;
+  };
+
   // 1. Generate Tree Matrices along the highway landscape
   const treeMatrices = useMemo(() => {
     const matrices: THREE.Matrix4[] = [];
@@ -93,12 +109,13 @@ export const HighwayEnvironmentAssets: React.FC = () => {
 
     for (let i = 0; i < TREE_COUNT; i++) {
       const t = 0.04 + (i / (TREE_COUNT - 1)) * 0.92;
+      const side = i % 2 === 0 ? -1 : 1;
+      if (!isSightlineClear(t, side)) continue;
       const pt = HIGHWAY_SPLINE.getPointAt(t);
       const tangent = HIGHWAY_SPLINE.getTangentAt(t).normalize();
       const right = new THREE.Vector3().crossVectors(tangent, up).normalize();
 
       // Alternating cluster distribution
-      const side = i % 2 === 0 ? -1 : 1;
       const pseudoRand = Math.sin(i * 12.9898 + 78.233);
       const lateralDist = side * (14.5 + Math.abs(pseudoRand) * 11.5);
       const forwardJitter = (pseudoRand * 0.5) * 8.0;
@@ -190,12 +207,13 @@ export const HighwayEnvironmentAssets: React.FC = () => {
 
     for (let i = 0; i < LIGHT_COUNT; i++) {
       const t = 0.02 + (i / (LIGHT_COUNT - 1)) * 0.96;
+      const side = i % 2 === 0 ? -1 : 1;
+      if (!isSightlineClear(t, side)) continue;
       const pt = HIGHWAY_SPLINE.getPointAt(t);
       const tangent = HIGHWAY_SPLINE.getTangentAt(t).normalize();
       const right = new THREE.Vector3().crossVectors(tangent, up).normalize();
 
       // Alternating left and right shoulders
-      const side = i % 2 === 0 ? -1 : 1;
       const lateralDist = side * 8.8; // Highway half width is 7.5, so 8.8 sits cleanly on shoulder
 
       const pos = pt.clone().addScaledVector(right, lateralDist);

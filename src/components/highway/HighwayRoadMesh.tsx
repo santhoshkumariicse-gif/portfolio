@@ -53,6 +53,21 @@ export const HighwayRoadMesh: React.FC = () => {
     // Overhead structural gantries
     const overheadGantries: { position: [number, number, number]; rotationY: number }[] = [];
 
+    const isBillboardSightlineClear = (t: number, side: number | 'overhead') => {
+      for (let km = 1; km <= 7; km++) {
+        const tKm = km / 7.0;
+        if (km === 7) {
+          if (t >= 0.965) return false;
+          continue;
+        }
+        const bSide = km % 2 === 1 ? -1 : 1;
+        if ((side === bSide || side === 'overhead') && t >= tKm - 0.03 && t <= tKm + 0.015) {
+          return false;
+        }
+      }
+      return true;
+    };
+
     for (let i = 0; i <= SEGMENTS; i++) {
       const t = i / SEGMENTS;
       const pt = HIGHWAY_SPLINE.getPointAt(t);
@@ -99,19 +114,21 @@ export const HighwayRoadMesh: React.FC = () => {
       glVerts.push(gl.x, gl.y, gl.z, gl.x, gl.y - 0.35, gl.z);
       grVerts.push(gr.x, gr.y, gr.z, gr.x, gr.y - 0.35, gr.z);
 
-      // Light posts every 12 segments
+      // Light posts every 12 segments (skip any inside billboard camera sightline cones)
       if (i % 12 === 0 && i < SEGMENTS) {
         const postSide = (i / 12) % 2 === 0 ? 1 : -1;
-        const postPos = pt.clone().addScaledVector(right, postSide * (HALF_WIDTH + 2.8));
-        const angle = Math.atan2(tangent.x, tangent.z);
-        lightPosts.push({
-          position: [postPos.x, postPos.y, postPos.z],
-          rotationY: angle + (postSide > 0 ? -Math.PI / 2 : Math.PI / 2)
-        });
+        if (isBillboardSightlineClear(t, postSide)) {
+          const postPos = pt.clone().addScaledVector(right, postSide * (HALF_WIDTH + 2.8));
+          const angle = Math.atan2(tangent.x, tangent.z);
+          lightPosts.push({
+            position: [postPos.x, postPos.y, postPos.z],
+            rotationY: angle + (postSide > 0 ? -Math.PI / 2 : Math.PI / 2)
+          });
+        }
       }
 
-      // Overhead structural truss gantries every 48 segments
-      if (i > 0 && i % 48 === 0 && i < SEGMENTS) {
+      // Overhead structural truss gantries every 48 segments (skip billboard zones)
+      if (i > 0 && i % 48 === 0 && i < SEGMENTS && isBillboardSightlineClear(t, 'overhead')) {
         const angle = Math.atan2(tangent.x, tangent.z);
         overheadGantries.push({
           position: [pt.x, pt.y, pt.z],

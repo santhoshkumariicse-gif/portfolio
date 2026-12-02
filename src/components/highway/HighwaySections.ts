@@ -27,8 +27,55 @@ export interface PortfolioSection {
 }
 
 const skillsMilestone = DETAILED_HIGHWAY_MILESTONES.find((m) => m.id === 'km-3')!;
-const projMilestones = DETAILED_HIGHWAY_MILESTONES.filter((m) => m.category === 'project');
 const expMilestone = DETAILED_HIGHWAY_MILESTONES.find((m) => m.id === 'km-5')!;
+
+const VERIFIED_PROJECTS: MilestoneProjectItem[] = [
+  {
+    id: 'rda-lorrybook',
+    name: 'LorryBook / RDA Logistics',
+    badge: 'Full-Stack Fleet Platform',
+    desc: 'Transport route logistics and driver queue platform with automated dispatch and trip logging.',
+    tags: ['React', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'REST API'],
+    githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
+    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
+    image: 'assets/portfolio/billboards/km4a-lorrybook-telemetry.jpg',
+    features: [
+      'Real-time driver queue management',
+      'Geofenced gate check-in triggers',
+      'Automated trip sheet calculation'
+    ]
+  },
+  {
+    id: 'nexusats',
+    name: 'NexusATS',
+    badge: 'Applicant Tracking Engine',
+    desc: 'Modern applicant tracking and resume screening system with blind evaluation pipelines.',
+    tags: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL', 'Tailwind CSS'],
+    githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
+    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
+    image: 'assets/portfolio/billboards/km4b-nexusats-telemetry.jpg',
+    features: [
+      'Automated PDF resume parser',
+      'Blind demographic masking filter',
+      'Custom candidate evaluation scorecards'
+    ]
+  },
+  {
+    id: 'recall-ai',
+    name: 'Recall AI',
+    badge: 'Agentic RAG Prototype',
+    desc: 'Autonomous multi-agent document analysis engine with Pinecone/Qdrant vector retrieval and citation validation.',
+    tags: ['Python', 'FastAPI', 'LangChain', 'OpenAI', 'Pinecone', 'React'],
+    githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
+    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
+    image: 'assets/portfolio/billboards/km4c-recallai-telemetry.jpg',
+    features: [
+      'Hierarchical document vector chunking',
+      'Citation verification mechanism',
+      'Multi-agent consensus synthesis'
+    ]
+  }
+];
 
 export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
   // ── 01. About Me ──────────────────────────────────────────────────
@@ -114,7 +161,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
       'NexusATS: Applicant tracking system engineered with automated resume parsing and blind demographic screening to mitigate bias.',
       'Recall AI: Collegiate hackathon AI prototype combining vector retrieval (RAG), citation validation, and automated source synthesis.'
     ],
-    projects: projMilestones.map((p) => p.projectDetails!).filter(Boolean)
+    projects: VERIFIED_PROJECTS
   },
 
   // ── 05. Experience ────────────────────────────────────────────────
@@ -122,8 +169,8 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     index: 4,
     sectionNumber: '05',
     id: 'experience',
-    km: 5.1,
-    progress: 5.1 / 7.0,
+    km: 5.0,
+    progress: 5.0 / 7.0,
     title: 'Work Experience',
     subtitle: 'Software Development Internships',
     codeName: 'INDUSTRY // TENURE',
@@ -134,7 +181,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
       'Cybernaut (Karur, Tamil Nadu) — Python Developer Intern (July 2024 – Present): Developed and optimized modular Python scripts, resolved runtime logic bottlenecks, and adhered to clean code principles applicable to automated tooling.',
       'ELITA (Bangalore, Karnataka) — Web & App Development Intern (July 2025 – August 2025): Created reusable UI components cutting sprint build times by ~25%, and integrated client-server data flows with defensive error handling.'
     ],
-    internships: expMilestone.internships
+    internships: expMilestone?.internships
   },
 
   // ── 06. Interests ─────────────────────────────────────────────────

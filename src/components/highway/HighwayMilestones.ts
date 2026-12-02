@@ -93,7 +93,7 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     narration: 'Arriving at KM 1: Santhosh Kumar M. Cybersecurity-focused Computer Science Engineering student from Gnanamani College of Technology.',
     interactiveModalType: 'about',
     side: 'left',
-    billboardSize: [12, 16],
+    billboardSize: [18.0, 10.5],
     lateralOffset: -13.0
   },
 
@@ -121,8 +121,8 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     narration: 'Passing KM 2: Academic Overpass. Bachelor of Engineering in CSE with specialized coursework in Ethical Hacking, Computer Networks, and Operating Systems.',
     interactiveModalType: 'education',
     side: 'right',
-    billboardSize: [18, 10],
-    lateralOffset: 13.5
+    billboardSize: [18.0, 10.5],
+    lateralOffset: 13.0
   },
 
   // ── KM 3: Technical Skills (Highway Signboards) ───────────────────
@@ -171,30 +171,30 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     ],
     narration: 'Approaching KM 3: Technical Skills Junction. Multi-lane direction signboards covering Python, Java, C, Web Security, Vulnerability Assessment, Linux, and Git.',
     interactiveModalType: 'skills',
-    side: 'overhead',
-    billboardSize: [22, 11]
+    side: 'left',
+    billboardSize: [18.0, 10.5],
+    lateralOffset: -13.0
   },
 
-  // ── KM 4A: Verified Project — LorryBook / RDA ─────────────────────
+  // ── KM 4: Featured Projects Showcase (Consolidated 3-Platform Showcase) ──
   {
-    id: 'km-4a',
+    id: 'km-4',
     km: 4.0,
-    progress: 3.85 / 7.0,
-    title: 'LORRYBOOK / RDA',
-    subtitle: 'Verified Project // Logistics Route & Driver Queue Platform',
-    codeName: 'SAN-PROJ-RDA',
+    progress: 4.0 / 7.0,
+    title: 'FEATURED ENGINEERING PROJECTS',
+    subtitle: 'Verified Engineering Case Studies // 3 Platforms',
+    codeName: 'SAN-PROJ-04',
     accentColor: '#E10620',
     category: 'project',
     imageAsset: getAsset('assets/portfolio/billboards/km4a-lorrybook-telemetry.jpg'),
-    tagline: 'Transport route logistics and driver queue platform with automated dispatch and trip logging.',
-    statBadge: { label: 'STATUS', value: 'VERIFIED' },
+    tagline: 'Production systems and AI prototypes engineered with React, TypeScript, Python FastAPI, and PostgreSQL.',
+    statBadge: { label: 'STATUS', value: '3 BUILDS' },
     bulletPoints: [
-      'Full-stack platform managing lorry driver queues and automated route booking schedules',
-      'Engineered backend API endpoints for dispatch authorization and trip status tracking',
-      'Integrated geofenced check-in triggers to record arrival and departure events',
-      'Optimized database queries for fast fleet history lookups and load validation'
+      'LorryBook / RDA: Logistics management and driver queue tracking platform with automated trip scheduling and geofenced triggers.',
+      'NexusATS: Applicant tracking system engineered with automated resume parsing and blind demographic screening to mitigate bias.',
+      'Recall AI: Collegiate hackathon AI prototype combining vector retrieval (RAG), citation validation, and automated source synthesis.'
     ],
-    narration: 'Approaching Project Billboard 4A: LorryBook and RDA Logistics. End-to-end transport booking and driver queue platform.',
+    narration: 'Approaching Milestone KM 4: Featured Engineering Projects. Production platforms and AI prototypes engineered by Santhosh Kumar M.',
     interactiveModalType: 'projects',
     projectDetails: {
       id: 'rda-lorrybook',
@@ -211,98 +211,16 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
         'Automated trip sheet calculation'
       ]
     },
-    side: 'left',
-    billboardSize: [16, 10],
-    lateralOffset: -13.5
-  },
-
-  // ── KM 4B: Verified Project — NexusATS ────────────────────────────
-  {
-    id: 'km-4b',
-    km: 4.3,
-    progress: 4.3 / 7.0,
-    title: 'NEXUS ATS',
-    subtitle: 'Verified Project // Resume Parsing & Blind Hiring Engine',
-    codeName: 'SAN-PROJ-ATS',
-    accentColor: '#FF3548',
-    category: 'project',
-    imageAsset: getAsset('assets/portfolio/billboards/km4b-nexusats-telemetry.jpg'),
-    tagline: 'Modern Applicant Tracking System for structured candidate evaluation and blind screening.',
-    statBadge: { label: 'STATUS', value: 'VERIFIED' },
-    bulletPoints: [
-      'Automated resume parsing engine extracting candidate skills, experience duration, and education',
-      'Blind-review screening filter masking demographic data to eliminate unconscious bias',
-      'Structured evaluation scorecards with role-based access for reviewers',
-      'Full-stack architecture built with TypeScript, React, and PostgreSQL'
-    ],
-    narration: 'Approaching Project Billboard 4B: NexusATS. Objective talent screening and automated resume parsing engine.',
-    interactiveModalType: 'projects',
-    projectDetails: {
-      id: 'nexusats',
-      name: 'NexusATS',
-      badge: 'Applicant Tracking Engine',
-      desc: 'Modern applicant tracking and resume screening system with blind evaluation pipelines.',
-      tags: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL', 'Tailwind CSS'],
-      githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
-      demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
-      image: getAsset('assets/portfolio/billboards/km4b-nexusats-telemetry.jpg'),
-      features: [
-        'Automated PDF resume parser',
-        'Blind demographic masking filter',
-        'Custom candidate evaluation scorecards'
-      ]
-    },
     side: 'right',
-    billboardSize: [16, 10],
-    lateralOffset: 13.5
-  },
-
-  // ── KM 4C: Verified Project — Recall AI ───────────────────────────
-  {
-    id: 'km-4c',
-    km: 4.7,
-    progress: 4.7 / 7.0,
-    title: 'RECALL AI',
-    subtitle: 'Verified Project // Hackathon Multi-Agent RAG Prototype',
-    codeName: 'SAN-PROJ-RAG',
-    accentColor: '#E10620',
-    category: 'project',
-    imageAsset: getAsset('assets/portfolio/billboards/km4c-recallai-telemetry.jpg'),
-    tagline: 'Intelligent multi-agent document analysis and vector memory retrieval prototype.',
-    statBadge: { label: 'STATUS', value: 'VERIFIED' },
-    bulletPoints: [
-      'Developed during collegiate AI hackathon for rapid retrieval over dense technical documentation',
-      'Retrieval-Augmented Generation (RAG) architecture chunking and indexing text into vector stores',
-      'Autonomous ReAct feedback loop validating model citations against ground-truth source chunks',
-      'FastAPI asynchronous backend with streaming LLM completions and caching'
-    ],
-    narration: 'Approaching Project Billboard 4C: Recall AI. Hackathon-tested autonomous multi-agent RAG prototype with vector memory.',
-    interactiveModalType: 'projects',
-    projectDetails: {
-      id: 'recall-ai',
-      name: 'Recall AI',
-      badge: 'Agentic RAG Prototype',
-      desc: 'Autonomous multi-agent document analysis engine with Pinecone/Qdrant vector retrieval and citation validation.',
-      tags: ['Python', 'FastAPI', 'LangChain', 'OpenAI', 'Pinecone', 'React'],
-      githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
-      demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
-      image: getAsset('assets/portfolio/billboards/km4c-recallai-telemetry.jpg'),
-      features: [
-        'Hierarchical document vector chunking',
-        'Citation verification mechanism',
-        'Multi-agent consensus synthesis'
-      ]
-    },
-    side: 'left',
-    billboardSize: [16, 10],
-    lateralOffset: -13.5
+    billboardSize: [18.0, 10.5],
+    lateralOffset: 13.0
   },
 
   // ── KM 5: Internship Experience (Cybernaut & ELITA) ───────────────
   {
     id: 'km-5',
-    km: 5.1,
-    progress: 5.1 / 7.0,
+    km: 5.0,
+    progress: 5.0 / 7.0,
     title: 'INTERNSHIP EXPERIENCE',
     subtitle: 'Professional Engineering Internships at Cybernaut & ELITA',
     codeName: 'SAN-EXP-05',
@@ -347,9 +265,9 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     ],
     narration: 'Crossing KM 5: Internship Experience. Software engineering internships at Cybernaut (Karur) and ELITA (Bangalore) with verified contributions.',
     interactiveModalType: 'experience',
-    side: 'right',
-    billboardSize: [18, 11],
-    lateralOffset: 13.5
+    side: 'left',
+    billboardSize: [18.0, 10.5],
+    lateralOffset: -13.0
   },
 
   // ── KM 6: Cybersecurity Practical Exposure & Involvement ─────────
@@ -378,9 +296,9 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     ],
     narration: 'Arriving at KM 6: Cybersecurity Practical Exposure and Club Involvement. CTF challenges, lab-based vulnerability assessment, and security research.',
     interactiveModalType: 'cybersecurity',
-    side: 'left',
-    billboardSize: [18, 11],
-    lateralOffset: -13.5
+    side: 'right',
+    billboardSize: [18.0, 10.5],
+    lateralOffset: 13.0
   },
 
   // ── KM 7: Destination & Contact Billboard ────────────────────────
@@ -408,7 +326,8 @@ export const DETAILED_HIGHWAY_MILESTONES: HighwayMilestoneData[] = [
     narration: 'Destination reached: KM 7 Contact Beacon. Verified contact channels open for entry-level cybersecurity, internship, or SOC analyst roles.',
     interactiveModalType: 'resume',
     side: 'overhead',
-    billboardSize: [22, 12]
+    billboardSize: [18.0, 10.5],
+    lateralOffset: 0.0
   }
 ];
 
