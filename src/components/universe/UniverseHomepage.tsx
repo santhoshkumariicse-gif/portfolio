@@ -129,7 +129,17 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
 }) => {
   const [isWarping, setIsWarping] = useState(false);
   const [warpProgress, setWarpProgress] = useState(0);
+  const warpIntervalRef = useRef<number | null>(null);
   const { announce, isMuted, toggleMute } = useSanAI();
+
+  React.useEffect(() => {
+    return () => {
+      if (warpIntervalRef.current !== null) {
+        window.clearInterval(warpIntervalRef.current);
+        warpIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   // Handle VIEW JOURNEY click: starts warp transition, then hands over to Highway
   const handleViewJourney = () => {
@@ -142,19 +152,30 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
     const startTime = Date.now();
     const duration = 2400;
 
-    const interval = setInterval(() => {
+    if (warpIntervalRef.current !== null) {
+      window.clearInterval(warpIntervalRef.current);
+    }
+
+    warpIntervalRef.current = window.setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
       setWarpProgress(pct);
 
       if (elapsed >= duration) {
-        clearInterval(interval);
+        if (warpIntervalRef.current !== null) {
+          window.clearInterval(warpIntervalRef.current);
+          warpIntervalRef.current = null;
+        }
         onViewJourney();
       }
     }, 40);
   };
 
   const handleSkipTransition = () => {
+    if (warpIntervalRef.current !== null) {
+      window.clearInterval(warpIntervalRef.current);
+      warpIntervalRef.current = null;
+    }
     SoundFX.playClick();
     onViewJourney();
   };
@@ -332,8 +353,8 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
       </AnimatePresence>
 
       {/* 6. Floating SAN AI Core in Top Right */}
-      <div className="fixed top-20 right-4 sm:right-8 z-30 pointer-events-auto">
-        <AICore size={76} />
+      <div className="fixed top-[72px] right-3 sm:top-20 sm:right-8 z-30 pointer-events-auto">
+        <AICore size={72} />
       </div>
 
       {/* 7. SAN AI Interactive Dialogue Panel */}

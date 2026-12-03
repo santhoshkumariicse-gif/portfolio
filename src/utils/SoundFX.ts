@@ -1,14 +1,27 @@
-// Pure Web Audio API Sound Generator for SAN AI Developer Universe
-// Zero external asset dependencies - runs 100% offline via native browser audio synthesis
+// Pure Web Audio API + Asset Audio Engine for SAN AI & The Road of Santhosh
+// Synchronized global mute state with cached HTMLAudioElement playback
+
+type MuteListener = (muted: boolean) => void;
 
 class SoundFXEngine {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = true; // Default muted for browser autoplay policy compliance
   private masterGain: GainNode | null = null;
   private highwayAmbientAudio: HTMLAudioElement | null = null;
+  private whooshAudio: HTMLAudioElement | null = null;
+  private chimeAudio: HTMLAudioElement | null = null;
+  private listeners = new Set<MuteListener>();
 
-  constructor() {
-    // AudioContext is initialized on first user interaction to comply with browser audio policies
+  public subscribe(listener: MuteListener): () => void {
+    this.listeners.add(listener);
+    listener(this.isMuted);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notifyListeners() {
+    this.listeners.forEach((listener) => listener(this.isMuted));
   }
 
   private initCtx() {
@@ -27,16 +40,18 @@ class SoundFXEngine {
     }
   }
 
-  public setMuted(muted: boolean) {
+  public setMuted(muted: boolean, startAmbientIfUnmuted = false) {
     this.isMuted = muted;
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setValueAtTime(muted ? 0 : 0.25, this.ctx.currentTime);
     }
     if (muted) {
       this.stopHighwayAmbient();
-    } else {
+      this.stopEffectAudio();
+    } else if (startAmbientIfUnmuted) {
       this.playHighwayAmbient();
     }
+    this.notifyListeners();
   }
 
   public getMuted(): boolean {
@@ -111,7 +126,7 @@ class SoundFXEngine {
     osc.stop(this.ctx.currentTime + 0.25);
   }
 
-  // Mode Switch (Orbit -> Free Roam -> Guided Tour)
+  // Mode Switch (Cinematic <-> Interactive)
   public playModeSwitch() {
     if (this.isMuted) return;
     this.initCtx();
@@ -122,9 +137,9 @@ class SoundFXEngine {
     const gain = this.ctx.createGain();
 
     osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+    osc1.frequency.setValueAtTime(523.25, this.ctx.currentTime);
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.06); // E5
+    osc2.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.06);
 
     gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
@@ -162,25 +177,37 @@ class SoundFXEngine {
     osc.stop(this.ctx.currentTime + 0.4);
   }
 
-  // --- INNOVATIVE ASSET PACK AUDIO METHODS ---
+  private getOrCreateAudio(
+    existing: HTMLAudioElement | null,
+    relativePath: string,
+    volume: number,
+    loop = false
+  ): HTMLAudioElement {
+    const baseUrl = import.meta.env.BASE_URL || '/';
+    const audio = existing ?? new Audio(`${baseUrl}${relativePath.replace(/^\//, '')}`);
+    audio.volume = volume;
+    audio.loop = loop;
+    return audio;
+  }
 
   // 1. Ambient Highway Loop (ambient_highway_loop.wav)
   public playHighwayAmbient() {
-    if (this.isMuted) return;
-    if (typeof window === 'undefined') return;
+    if (this.isMuted || typeof window === 'undefined') return;
 
     try {
-      const baseUrl = import.meta.env.BASE_URL || '/';
-      if (!this.highwayAmbientAudio) {
-        this.highwayAmbientAudio = new Audio(`${baseUrl}assets/audio/ambient_highway_loop.wav`);
-        this.highwayAmbientAudio.loop = true;
-        this.highwayAmbientAudio.volume = 0.28;
+      this.highwayAmbientAudio = this.getOrCreateAudio(
+        this.highwayAmbientAudio,
+        'assets/audio/ambient_highway_loop.wav',
+        0.28,
+        true
+      );
+      if (this.highwayAmbientAudio.paused) {
+        this.highwayAmbientAudio.play().catch(() => {
+          // Autoplay policy prevented playback until user interaction
+        });
       }
-      this.highwayAmbientAudio.play().catch(() => {
-        // Autoplay policy prevented playback until user interaction
-      });
     } catch {
-      // Audio element fallback
+      // Safe fallback
     }
   }
 
@@ -195,34 +222,53 @@ class SoundFXEngine {
     }
   }
 
-  // 2. Chapter Transition Whoosh (chapter_transition_whoosh.wav)
+  public stopEffectAudio() {
+    for (const audio of [this.whooshAudio, this.chimeAudio]) {
+      if (audio) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {
+          // Safe catch
+        }
+      }
+    }
+  }
+
+  // 2. Chapter Transition Whoosh (cached & deduplicated)
   public playChapterWhoosh() {
-    if (this.isMuted) return;
-    if (typeof window === 'undefined') return;
+    if (this.isMuted || typeof window === 'undefined') return;
 
     try {
-      const baseUrl = import.meta.env.BASE_URL || '/';
-      const audio = new Audio(`${baseUrl}assets/audio/chapter_transition_whoosh.wav`);
-      audio.volume = 0.35;
-      audio.play().catch(() => {
-        this.playWarp(); // Synthesizer fallback
+      this.whooshAudio = this.getOrCreateAudio(
+        this.whooshAudio,
+        'assets/audio/chapter_transition_whoosh.wav',
+        0.35
+      );
+      this.whooshAudio.pause();
+      this.whooshAudio.currentTime = 0;
+      this.whooshAudio.play().catch(() => {
+        this.playWarp();
       });
     } catch {
       this.playWarp();
     }
   }
 
-  // 3. Milestone Chime (milestone_chime.wav)
+  // 3. Milestone Chime (cached & deduplicated)
   public playMilestoneChime() {
-    if (this.isMuted) return;
-    if (typeof window === 'undefined') return;
+    if (this.isMuted || typeof window === 'undefined') return;
 
     try {
-      const baseUrl = import.meta.env.BASE_URL || '/';
-      const audio = new Audio(`${baseUrl}assets/audio/milestone_chime.wav`);
-      audio.volume = 0.40;
-      audio.play().catch(() => {
-        this.playBeaconChime(); // Synthesizer fallback
+      this.chimeAudio = this.getOrCreateAudio(
+        this.chimeAudio,
+        'assets/audio/milestone_chime.wav',
+        0.40
+      );
+      this.chimeAudio.pause();
+      this.chimeAudio.currentTime = 0;
+      this.chimeAudio.play().catch(() => {
+        this.playBeaconChime();
       });
     } catch {
       this.playBeaconChime();
@@ -234,4 +280,3 @@ export const SoundFX = new SoundFXEngine();
 if (typeof window !== 'undefined') {
   (window as any).__SOUND_FX__ = SoundFX;
 }
-

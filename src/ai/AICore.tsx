@@ -137,9 +137,9 @@ export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => 
         <span>SAN</span>
       </motion.div>
 
-      {/* Status Pill Tag Underneath when not expanded */}
+      {/* Status Pill Tag Underneath when not expanded (right-aligned to stay inside viewport at all widths) */}
       {!isExpanded && (
-        <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-sm bg-[#F2F4F7]/95 border border-[rgba(9,11,14,0.12)] font-mono text-[8px] text-[#090B0E] font-bold shadow-xs">
+        <div className="absolute -bottom-5 right-0 whitespace-nowrap px-2 py-0.5 rounded-sm bg-[#F2F4F7]/95 border border-[rgba(9,11,14,0.12)] font-mono text-[8px] text-[#090B0E] font-bold shadow-xs">
           {themeColors.status}
         </div>
       )}

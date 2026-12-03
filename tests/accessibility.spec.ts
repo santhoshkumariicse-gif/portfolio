@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Accessibility & WCAG 2.2 AA Conformance Suite', () => {
+test.describe('Accessibility & WCAG 2.2 AA Conformance Suite (3D Universe & Highway)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/portfolio/');
     await page.waitForLoadState('domcontentloaded');
@@ -14,71 +14,48 @@ test.describe('Accessibility & WCAG 2.2 AA Conformance Suite', () => {
     expect(title).toContain('Santhosh Kumar M');
   });
 
-  test('Skip to content link is present and targets main landmark', async ({ page }) => {
-    const skipLink = page.locator('a[href="#main-content"]');
-    await expect(skipLink).toBeAttached();
-
-    const mainElement = page.locator('#main-content');
-    await expect(mainElement).toBeAttached();
+  test('Homepage presents landmark structure and primary heading', async ({ page }) => {
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('main')).toBeVisible();
+    const h1 = page.locator('h1');
+    await expect(h1).toHaveText(/SANTHOSH KUMAR M/i);
   });
 
-  test('Semantic landmark regions exist (banner/nav, main, contentinfo/footer)', async ({ page }) => {
-    await expect(page.locator('nav')).toBeAttached();
-    await expect(page.locator('main')).toBeAttached();
-    await expect(page.locator('footer')).toBeAttached();
-  });
-
-  test('Heading hierarchy starts with single H1', async ({ page }) => {
-    const h1Count = await page.locator('h1').count();
-    expect(h1Count).toBeGreaterThanOrEqual(1);
-
-    // Assert all H2 elements have non-empty accessible text
-    const h2Elements = page.locator('h2');
-    const h2Count = await h2Elements.count();
-    for (let i = 0; i < h2Count; i++) {
-      const text = await h2Elements.nth(i).textContent();
-      expect(text?.trim().length).toBeGreaterThan(0);
-    }
-  });
-
-  test('All buttons and links have accessible names', async ({ page }) => {
+  test('All visible buttons have accessible names', async ({ page }) => {
     const buttons = page.locator('button');
     const buttonCount = await buttons.count();
 
     for (let i = 0; i < buttonCount; i++) {
       const btn = buttons.nth(i);
-      const isVisible = await btn.isVisible();
-      if (isVisible) {
+      if (await btn.isVisible()) {
         const text = await btn.textContent();
         const ariaLabel = await btn.getAttribute('aria-label');
-        const hasAccessibleName = (text && text.trim().length > 0) || (ariaLabel && ariaLabel.trim().length > 0);
+        const hasAccessibleName =
+          Boolean(text && text.trim().length > 0) ||
+          Boolean(ariaLabel && ariaLabel.trim().length > 0);
         expect(hasAccessibleName).toBe(true);
       }
     }
   });
 
-  test('Interactive controls have visible focus rings', async ({ page }) => {
-    const skipLink = page.locator('a[href="#main-content"]');
-    await skipLink.focus();
-    const isVisible = await skipLink.isVisible();
-    expect(isVisible).toBe(true);
+  test('SAN AI dialog opens, announces role=dialog, and toggles cleanly', async ({ page }) => {
+    const aiTrigger = page.locator('[aria-label="Toggle SAN AI Assistant Interface"]');
+    await expect(aiTrigger).toBeVisible();
+    await aiTrigger.click();
+
+    const dialog = page.locator('div[role="dialog"][aria-label="SAN AI Interactive Assistant"]');
+    await expect(dialog).toBeVisible();
+
+    const closeBtn = dialog.locator('button[aria-label="Close"]');
+    await closeBtn.click();
+    await expect(dialog).not.toBeVisible();
   });
 
-  test('Modal dialog traps focus and supports Escape dismissal', async ({ page }) => {
-    const firstProjectButton = page.locator('#projects article button').first();
-    if (await firstProjectButton.isVisible()) {
-      await firstProjectButton.click();
-      const modal = page.locator('div[role="dialog"]');
-      await expect(modal).toBeVisible();
-
-      // Verify aria-modal and aria-labelledby
-      const ariaModal = await modal.getAttribute('aria-modal');
-      expect(ariaModal).toBe('true');
-
-      // Dismiss with Escape
-      await page.keyboard.press('Escape');
-      await expect(modal).not.toBeVisible();
-    }
+  test('Highway view exposes labeled canvas, header, and navigation landmark', async ({ page }) => {
+    await page.goto('/portfolio/?mode=highway&skipIntro=true');
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('nav[aria-label="Sequential Presentation Navigation"]')).toBeVisible();
+    await expect(page.locator('canvas[aria-label="Interactive 3D highway journey"]')).toBeAttached();
   });
 
   test('Reduced motion preference is respected', async ({ page }) => {
@@ -89,4 +66,3 @@ test.describe('Accessibility & WCAG 2.2 AA Conformance Suite', () => {
     expect(prefersReducedMotion).toBe(true);
   });
 });
-

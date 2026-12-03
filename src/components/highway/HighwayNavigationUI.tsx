@@ -11,31 +11,43 @@ export const HighwayNavigationUI: React.FC<HighwayNavigationUIProps> = ({ onRetu
     currentSectionIndex,
     totalSections,
     isTransitioning,
+    isJourneyPaused,
     goToNextSection,
     goToPrevSection,
-    goToSection
+    goToSection,
+    closeInspector
   } = useHighwayState();
 
   const isFirstSection = currentSectionIndex === 0;
   const isFinalSection = currentSectionIndex === totalSections - 1;
+  const controlsLocked = isTransitioning && !isJourneyPaused;
   const formattedCurrent = String(currentSectionIndex + 1).padStart(2, '0');
   const formattedTotal = String(totalSections).padStart(2, '0');
 
-  // Keyboard navigation: ArrowRight / ArrowLeft
+  // Keyboard navigation: ArrowRight / ArrowLeft / Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        closeInspector();
+        return;
+      }
 
       if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
-        if (!isTransitioning) {
-          if (!isFinalSection) {
-            goToNextSection();
-          } else if (onReturnToUniverse) {
-            onReturnToUniverse();
-          }
+        if (!controlsLocked && !isFinalSection) {
+          goToNextSection();
         }
       } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
-        if (!isTransitioning && !isFirstSection) {
+        if (!controlsLocked && !isFirstSection) {
           goToPrevSection();
         }
       }
@@ -43,7 +55,7 @@ export const HighwayNavigationUI: React.FC<HighwayNavigationUIProps> = ({ onRetu
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isTransitioning, isFirstSection, isFinalSection, goToNextSection, goToPrevSection, onReturnToUniverse]);
+  }, [controlsLocked, isFirstSection, isFinalSection, goToNextSection, goToPrevSection, closeInspector]);
 
   return (
     <nav
@@ -56,9 +68,9 @@ export const HighwayNavigationUI: React.FC<HighwayNavigationUIProps> = ({ onRetu
           <button
             type="button"
             onClick={goToPrevSection}
-            disabled={isTransitioning}
+            disabled={controlsLocked}
             className={`px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-xs font-bold uppercase transition-all flex items-center gap-1.5 ${
-              isTransitioning
+              controlsLocked
                 ? 'opacity-40 cursor-not-allowed bg-black/10 border-black/10 text-slate-400'
                 : 'bg-[#DCE2E8] border-[rgba(9,11,14,0.10)] text-[#090B0E] hover:border-[#E10620] hover:bg-[#E10620]/10 hover:text-[#E10620] active:scale-95'
             }`}
@@ -94,7 +106,7 @@ export const HighwayNavigationUI: React.FC<HighwayNavigationUIProps> = ({ onRetu
                   key={idx}
                   type="button"
                   onClick={() => goToSection(idx)}
-                  disabled={isTransitioning}
+                  disabled={controlsLocked}
                   className={`h-1.5 rounded-full transition-all ${
                     isActive
                       ? 'w-5 sm:w-6 bg-[#E10620] shadow-[0_0_8px_#E10620]'
@@ -115,9 +127,9 @@ export const HighwayNavigationUI: React.FC<HighwayNavigationUIProps> = ({ onRetu
           <button
             type="button"
             onClick={goToNextSection}
-            disabled={isTransitioning}
+            disabled={controlsLocked}
             className={`px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2 shadow-[0_4px_16px_rgba(225,6,32,0.3)] border border-[#FF3548] ${
-              isTransitioning
+              controlsLocked
                 ? 'opacity-50 cursor-not-allowed bg-[#E10620]/30 text-white'
                 : 'bg-[#E10620] hover:bg-[#FF3548] text-white active:scale-95'
             }`}

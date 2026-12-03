@@ -2,9 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react()],
-  base: command === 'serve' ? '/' : '/portfolio/',
+  base: command === 'build' || isPreview ? '/portfolio/' : '/',
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

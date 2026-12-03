@@ -1,83 +1,50 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Visual Regression & Layout Stability Suite', () => {
-  test.beforeEach(async ({ page }) => {
-    // Emulate reduced motion to stabilize Framer Motion animations
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-
-    // Navigate to portfolio
+test.describe('Visual Regression & 3D Highway Layout Stability Suite', () => {
+  test('Homepage has zero horizontal overflow and keeps SAN AI status badge inside viewport', async ({ page }) => {
     await page.goto('/portfolio/');
     await page.waitForLoadState('networkidle');
 
-    // Inject CSS to disable CSS transitions and animations for deterministic snapshotting
-    await page.addStyleTag({
-      content: `
-        *, *::before, *::after {
-          animation-duration: 0s !important;
-          animation-delay: 0s !important;
-          transition-duration: 0s !important;
-          transition-delay: 0s !important;
-        }
-      `,
+    const metrics = await page.evaluate(() => {
+      const aiCore = document.querySelector('[aria-label="Toggle SAN AI Assistant Interface"]');
+      const badge = aiCore?.querySelector('div:last-child');
+      const rect = badge?.getBoundingClientRect();
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        badgeRight: rect ? rect.right : 0,
+        innerWidth: window.innerWidth
+      };
     });
+
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    expect(metrics.badgeRight).toBeLessThanOrEqual(metrics.innerWidth);
   });
 
-  test('Page has zero horizontal layout overflow', async ({ page }) => {
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
+  test('Highway startup, seven-chapter navigation, pause/resume, interactive mode, and return home', async ({ page }) => {
+    await page.goto('/portfolio/?mode=highway&skipIntro=true');
+    await expect(page.locator('nav[aria-label="Sequential Presentation Navigation"]')).toBeVisible();
 
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-  });
+    // Pause / Resume
+    const pauseBtn = page.locator('button[aria-label="Pause cinematic journey"]');
+    await pauseBtn.click();
+    await expect(page.locator('button[aria-label="Resume cinematic journey"]')).toBeVisible();
 
-  test('Capture full-page snapshot', async ({ page }) => {
-    await expect(page).toHaveScreenshot('full-page.png', {
-      fullPage: true,
-      maxDiffPixelRatio: 0.05,
-    });
-  });
+    // Navigate to Next while paused -> should unpause & advance to Section 02
+    await page.locator('button[aria-label="Next Section"]').click();
+    await expect(page.locator('nav')).toContainText('02');
 
-  test('Verify navigation landmark and responsive drawer', async ({ page, isMobile }) => {
-    const nav = page.locator('nav');
-    await expect(nav).toBeVisible();
-
-    if (isMobile) {
-      const menuButton = page.locator('button[aria-label="Toggle navigation menu"]');
-      await expect(menuButton).toBeVisible();
-      await menuButton.click();
-      const mobileDrawer = page.locator('div[role="dialog"][aria-label="Mobile Navigation Menu"]');
-      await expect(mobileDrawer).toBeVisible();
-      await page.keyboard.press('Escape');
+    // Interactive mode toggle
+    const interactiveBtn = page.getByRole('button', { name: 'Interactive' });
+    if (await interactiveBtn.isVisible()) {
+      await interactiveBtn.click();
+      await expect(interactiveBtn).toHaveAttribute('aria-pressed', 'true');
     }
-  });
 
-  test('Verify Project Detail Modal interaction and layout stability', async ({ page }) => {
-    const firstProject = page.locator('#projects article button').first();
-    if (await firstProject.isVisible()) {
-      await firstProject.click();
-      const modal = page.locator('div[role="dialog"]');
-      await expect(modal).toBeVisible();
-
-      // Check modal has no horizontal overflow
-      const hasHorizontalScroll = await page.evaluate(() => {
-        return document.documentElement.scrollWidth > document.documentElement.clientWidth;
-      });
-      expect(hasHorizontalScroll).toBe(false);
-
-      // Close modal
-      await page.keyboard.press('Escape');
-      await expect(modal).not.toBeVisible();
-    }
-  });
-
-  test('Verify key semantic landmarks', async ({ page }) => {
-    await expect(page.locator('#top')).toBeVisible();
-    await expect(page.locator('#projects')).toBeVisible();
-    await expect(page.locator('#skills')).toBeVisible();
-    await expect(page.locator('#resume-center')).toBeVisible();
-    await expect(page.locator('#contact')).toBeVisible();
-    await expect(page.locator('footer')).toBeVisible();
+    // Jump to Section 07 & Return Home
+    await page.locator('button[aria-label="Jump to Section 07"]').click();
+    await expect(page.locator('nav')).toContainText('07');
+    await page.locator('button[aria-label="Finish and Return to Home"]').click();
+    await expect(page.locator('h1')).toContainText('SANTHOSH KUMAR M');
   });
 });
-

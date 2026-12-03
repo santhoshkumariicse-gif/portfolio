@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -53,6 +53,13 @@ const InstancedGLB: React.FC<InstancedGLBProps> = ({ scene, matrices, name }) =>
       return im;
     });
   }, [meshParts, matrices, count]);
+
+  useEffect(() => {
+    return () => {
+      // Dispose only InstancedMesh wrappers owned by this component; shared GLTF geometries/materials remain cached
+      instancedMeshes.forEach((im) => im.dispose());
+    };
+  }, [instancedMeshes]);
 
   return (
     <group name={name}>
@@ -349,6 +356,22 @@ export const HighwayEnvironmentAssets: React.FC = () => {
     };
   }, []);
 
+  // Memoized cloned scene wrappers (created once per mount rather than on every JSX render)
+  const tunnelClones = useMemo(
+    () => tunnels.map(() => tunnelGLB.scene.clone(true)),
+    [tunnels, tunnelGLB]
+  );
+
+  const markerClones = useMemo(
+    () => milestoneMarkers.map(() => markerGLB.scene.clone(true)),
+    [milestoneMarkers, markerGLB]
+  );
+
+  const pavilionClone = useMemo(
+    () => pavilionGLB.scene.clone(true),
+    [pavilionGLB]
+  );
+
   // Frame animations (wind sway & hologram rotation/hover)
   useFrame((state, delta) => {
     const elapsed = state.clock.elapsedTime;
@@ -398,7 +421,7 @@ export const HighwayEnvironmentAssets: React.FC = () => {
       <group name="TransitionTunnels">
         {tunnels.map((t, idx) => (
           <group key={idx} position={t.position} rotation={t.rotation} scale={t.scale}>
-            <primitive object={tunnelGLB.scene.clone(true)} />
+            <primitive object={tunnelClones[idx]} />
           </group>
         ))}
       </group>
@@ -414,7 +437,7 @@ export const HighwayEnvironmentAssets: React.FC = () => {
           >
             {/* Orient CAD Z-up to Three.js Y-up */}
             <group rotation={[-Math.PI / 2, 0, 0]} scale={[1.25, 1.25, 1.25]}>
-              <primitive object={markerGLB.scene.clone(true)} />
+              <primitive object={markerClones[idx]} />
             </group>
             {/* Holographic Point Light Accent */}
             <pointLight color="#E10620" intensity={1.8} distance={8} position={[0, 1.2, 0]} />
@@ -429,7 +452,7 @@ export const HighwayEnvironmentAssets: React.FC = () => {
         rotation={pavilionData.rotation}
         scale={pavilionData.scale}
       >
-        <primitive object={pavilionGLB.scene.clone(true)} />
+        <primitive object={pavilionClone} />
         <pointLight color="#F1F5F7" intensity={2.5} distance={30} position={[0, 4, 0]} />
         <pointLight color="#E10620" intensity={1.2} distance={20} position={[0, 1, 0]} />
       </group>

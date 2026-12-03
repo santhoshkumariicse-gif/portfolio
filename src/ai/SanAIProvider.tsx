@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { CommandProcessor, CommandResult } from './CommandProcessor';
+import { SoundFX } from '../utils/SoundFX';
 
 export type AIAssistantState = 'idle' | 'listening' | 'processing' | 'speaking' | 'navigation' | 'error';
 
@@ -32,7 +33,7 @@ const SanAIContext = createContext<SanAIContextType | null>(null);
 
 export const SanAIProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AIAssistantState>('idle');
-  const [isMuted, setIsMuted] = useState(true); // Default muted to respect browser autoplay policies
+  const [isMuted, setIsMuted] = useState(() => SoundFX.getMuted()); // Synchronized global mute state
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeZoneId, setActiveZoneId] = useState('origin-coast');
   const [lastAction, setLastAction] = useState<CommandResult['action'] | null>(null);
@@ -64,6 +65,16 @@ export const SanAIProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => {
       window.speechSynthesis.cancel();
     };
+  }, []);
+
+  useEffect(() => {
+    return SoundFX.subscribe((muted) => {
+      setIsMuted(muted);
+      if (muted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        setState(prev => (prev === 'speaking' ? 'idle' : prev));
+      }
+    });
   }, []);
 
   const interruptSpeech = useCallback(() => {
@@ -210,7 +221,7 @@ export const SanAIProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setActiveZoneId,
         sendMessage,
         toggleListening,
-        toggleMute: () => setIsMuted(prev => !prev),
+        toggleMute: () => SoundFX.setMuted(!SoundFX.getMuted()),
         toggleExpand: () => setIsExpanded(prev => !prev),
         interruptSpeech,
         speakText,

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { HIGHWAY_SPLINE, HIGHWAY_MILESTONES } from './HighwaySpline';
 
@@ -13,7 +13,6 @@ export const HighwayRoadMesh: React.FC = () => {
     laserRailRightGeom,
     guardrailLeftGeom,
     guardrailRightGeom,
-    lightPostsData,
     overheadGantriesData
   } = useMemo(() => {
     const SEGMENTS = 320;
@@ -48,8 +47,6 @@ export const HighwayRoadMesh: React.FC = () => {
     const grVerts: number[] = [];
     const guardrailIndices: number[] = [];
 
-    // Light poles along road
-    const lightPosts: { position: [number, number, number]; rotationY: number }[] = [];
     // Overhead structural gantries
     const overheadGantries: { position: [number, number, number]; rotationY: number }[] = [];
 
@@ -113,19 +110,6 @@ export const HighwayRoadMesh: React.FC = () => {
       const gr = pt.clone().addScaledVector(right, HALF_WIDTH + 0.9).add(new THREE.Vector3(0, 0.9, 0));
       glVerts.push(gl.x, gl.y, gl.z, gl.x, gl.y - 0.35, gl.z);
       grVerts.push(gr.x, gr.y, gr.z, gr.x, gr.y - 0.35, gr.z);
-
-      // Light posts every 12 segments (skip any inside billboard camera sightline cones)
-      if (i % 12 === 0 && i < SEGMENTS) {
-        const postSide = (i / 12) % 2 === 0 ? 1 : -1;
-        if (isBillboardSightlineClear(t, postSide)) {
-          const postPos = pt.clone().addScaledVector(right, postSide * (HALF_WIDTH + 2.8));
-          const angle = Math.atan2(tangent.x, tangent.z);
-          lightPosts.push({
-            position: [postPos.x, postPos.y, postPos.z],
-            rotationY: angle + (postSide > 0 ? -Math.PI / 2 : Math.PI / 2)
-          });
-        }
-      }
 
       // Overhead structural truss gantries every 48 segments (skip billboard zones)
       if (i > 0 && i % 48 === 0 && i < SEGMENTS && isBillboardSightlineClear(t, 'overhead')) {
@@ -208,10 +192,31 @@ export const HighwayRoadMesh: React.FC = () => {
       laserRailRightGeom: laserR,
       guardrailLeftGeom: glG,
       guardrailRightGeom: grG,
-      lightPostsData: lightPosts,
       overheadGantriesData: overheadGantries
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      roadGeometry.dispose();
+      leftLineGeometry.dispose();
+      rightLineGeometry.dispose();
+      centerLineGeometry.dispose();
+      laserRailLeftGeom.dispose();
+      laserRailRightGeom.dispose();
+      guardrailLeftGeom.dispose();
+      guardrailRightGeom.dispose();
+    };
+  }, [
+    roadGeometry,
+    leftLineGeometry,
+    rightLineGeometry,
+    centerLineGeometry,
+    laserRailLeftGeom,
+    laserRailRightGeom,
+    guardrailLeftGeom,
+    guardrailRightGeom
+  ]);
 
   return (
     <group name="HighwayEnvironment">
@@ -253,28 +258,6 @@ export const HighwayRoadMesh: React.FC = () => {
       <mesh geometry={guardrailRightGeom}>
         <meshStandardMaterial color="#171B20" metalness={0.88} roughness={0.25} side={THREE.DoubleSide} />
       </mesh>
-
-      {/* 6. Roadside Highway Light Posts with High-CRI Pure Light & Red Base Accents */}
-      {lightPostsData.map((post, idx) => (
-        <group key={`light-post-${idx}`} position={post.position} rotation={[0, post.rotationY, 0]}>
-          <mesh position={[0, 4.5, 0]}>
-            <cylinderGeometry args={[0.12, 0.16, 9.0, 8]} />
-            <meshStandardMaterial color="#171B20" metalness={0.9} roughness={0.25} />
-          </mesh>
-          <mesh position={[1.4, 8.8, 0]} rotation={[0, 0, -Math.PI / 4]}>
-            <cylinderGeometry args={[0.08, 0.1, 3.2, 8]} />
-            <meshStandardMaterial color="#171B20" metalness={0.9} roughness={0.25} />
-          </mesh>
-          <mesh position={[2.5, 9.7, 0]}>
-            <boxGeometry args={[0.7, 0.2, 0.4]} />
-            <meshStandardMaterial
-              color="#F2F4F7"
-              emissive="#F2F4F7"
-              emissiveIntensity={1.8}
-            />
-          </mesh>
-        </group>
-      ))}
 
       {/* 7. Overhead Trusses spanning the highway - Carbon Black with Racing Red Telemetry Bar */}
       {overheadGantriesData.map((gantry, idx) => (

@@ -22,7 +22,8 @@ const FallbackLoader: React.FC = () => (
 const getInitialMode = (): 'universe' | 'highway' => {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('mode') === 'highway' || window.location.hash === '#highway') {
+    const spaPath = params.get('p') || '';
+    if (params.get('mode') === 'highway' || window.location.hash === '#highway' || spaPath.includes('highway')) {
       return 'highway';
     }
   }

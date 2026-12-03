@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useRef, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { HighwayStateProvider } from './HighwayStateContext';
+import { HighwayStateProvider, useHighwayState } from './HighwayStateContext';
 import { HighwayRoadMesh } from './HighwayRoadMesh';
 import { HighwayCameraController } from './HighwayCameraController';
 import { HighwayBillboardsMesh } from './HighwayBillboardMesh';
@@ -85,6 +85,8 @@ export interface HighwayStageProps {
 }
 
 const HighwayCanvasInner: React.FC = () => {
+  const { selectBillboardByKM } = useHighwayState();
+
   return (
     <>
       {/* Subtle Neutral Ice Grey Proving Ground Environment */}
@@ -115,7 +117,7 @@ const HighwayCanvasInner: React.FC = () => {
       <RoadDustMotes />
 
       {/* 7 Milestone 3D Billboards & Spatial Anchors */}
-      <HighwayBillboardsMesh onSelectMilestone={() => {}} />
+      <HighwayBillboardsMesh onSelectMilestone={(data) => selectBillboardByKM(data.km)} />
 
       {/* Cinematic Camera Rig Following Spline Towards Active Section */}
       <HighwayCameraController />
@@ -143,6 +145,13 @@ const HighwayStageContent: React.FC<HighwayStageProps> = ({ onReturnToUniverse }
     return () => {
       window.removeEventListener('resize', resizeCanvas);
       observer.disconnect();
+      document.body.style.cursor = 'auto';
+      if (typeof window !== 'undefined') {
+        delete (window as any).__THREE_RENDERER__;
+        delete (window as any).__THREE_SCENE__;
+        delete (window as any).__THREE_CAMERA__;
+        delete (window as any).__BILLBOARD_TEXTURES__;
+      }
     };
   }, []);
 
