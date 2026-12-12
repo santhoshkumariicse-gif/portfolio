@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sk-portfolio-v5-cache';
+const CACHE_NAME = 'sk-portfolio-v6-cache';
 const ASSETS_TO_CACHE = [
   '/portfolio/',
   '/portfolio/404.html',
@@ -29,10 +29,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Network-first for HTML navigation, stale-while-revalidate for assets
+  // Network-first (bypassing stale HTTP max-age cache) for HTML navigation
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('/portfolio/'))
+      fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match('/portfolio/'))
     );
     return;
   }

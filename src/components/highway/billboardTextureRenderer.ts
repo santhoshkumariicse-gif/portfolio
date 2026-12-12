@@ -1011,27 +1011,9 @@ export async function createAdaptiveBillboardTexture(
 
   ctx.restore();
 
-  // Convert 2D canvas into an async ImageBitmap when supported so WebGL upload avoids a
-  // ~200-300ms synchronous Skia->D3D11 cross-context stall during 4K mipmap generation.
-  let texture: THREE.Texture;
-  if (typeof createImageBitmap === 'function') {
-    try {
-      const bitmap = await createImageBitmap(canvas, {
-        imageOrientation: 'flipY',
-        premultiplyAlpha: 'none',
-        colorSpaceConversion: 'none'
-      });
-      // Release 2D Skia backing store immediately once bitmap is snapshotted
-      canvas.width = 0;
-      canvas.height = 0;
-      texture = new THREE.Texture(bitmap);
-    } catch {
-      texture = new THREE.CanvasTexture(canvas);
-    }
-  } else {
-    texture = new THREE.CanvasTexture(canvas);
-  }
-
+  // CanvasTexture guarantees identical WebGL UNPACK_FLIP_Y_WEBGL orientation across Chrome,
+  // Edge, Firefox, and Safari/iOS WebKit while LRU caching prevents redundant uploads.
+  const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
