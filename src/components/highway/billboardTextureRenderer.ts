@@ -1016,7 +1016,11 @@ export async function createAdaptiveBillboardTexture(
   let texture: THREE.Texture;
   if (typeof createImageBitmap === 'function') {
     try {
-      const bitmap = await createImageBitmap(canvas);
+      const bitmap = await createImageBitmap(canvas, {
+        imageOrientation: 'flipY',
+        premultiplyAlpha: 'none',
+        colorSpaceConversion: 'none'
+      });
       // Release 2D Skia backing store immediately once bitmap is snapshotted
       canvas.width = 0;
       canvas.height = 0;
