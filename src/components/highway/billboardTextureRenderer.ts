@@ -200,7 +200,7 @@ const drawSkillPills = (
       isDark ? 'rgba(255,255,255,0.14)' : 'rgba(9,11,14,0.14)',
       2
     );
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.beginPath();
     ctx.arc(cx + 26, cy + pillH / 2, 7, 0, Math.PI * 2);
     ctx.fill();
@@ -219,7 +219,7 @@ const drawProjectSchematic = (
   w: number,
   h: number
 ) => {
-  drawRoundedRect(ctx, x, y, w, h, 20, '#090B0E', 'rgba(225,6,32,0.35)', 2);
+  drawRoundedRect(ctx, x, y, w, h, 20, '#090B0E', 'rgba(198,40,54,0.45)', 2);
 
   // Precision subtle engineering grid inside schematic viewport
   ctx.save();
@@ -249,7 +249,7 @@ const drawProjectSchematic = (
       [x + w * 0.68, y + h * 0.6],
       [x + w - 120, y + h * 0.3]
     ];
-    ctx.strokeStyle = '#E10620';
+    ctx.strokeStyle = '#C62836';
     ctx.lineWidth = 6;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
@@ -257,11 +257,11 @@ const drawProjectSchematic = (
 
     const labels = ['GATE IN', 'QUEUE', 'DISPATCH', 'TRIP LOG'];
     pts.forEach(([px, py], i) => {
-      ctx.fillStyle = i === 2 ? '#FF3548' : '#F2F4F7';
+      ctx.fillStyle = i === 2 ? '#E85D68' : '#F2F4F7';
       ctx.beginPath();
       ctx.arc(px, py, 16, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#E10620';
+      ctx.strokeStyle = '#C62836';
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.fillStyle = '#C9D0D8';
@@ -277,12 +277,12 @@ const drawProjectSchematic = (
     stages.forEach((lbl, idx) => {
       const bx = startX + idx * 320;
       const by = y + h * 0.5 - boxH / 2;
-      drawRoundedRect(ctx, bx, by, boxW, boxH, 12, '#171B20', idx === 1 ? '#FF3548' : '#626C78', 3);
-      ctx.fillStyle = idx === 1 ? '#FF3548' : '#F2F4F7';
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 12, '#171B20', idx === 1 ? '#E85D68' : '#626C78', 3);
+      ctx.fillStyle = idx === 1 ? '#E85D68' : '#F2F4F7';
       ctx.font = '800 24px "JetBrains Mono", monospace';
       ctx.fillText(lbl, bx + 28, by + 58);
       if (idx < 2) {
-        ctx.strokeStyle = '#E10620';
+        ctx.strokeStyle = '#C62836';
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(bx + boxW + 6, y + h * 0.5);
@@ -299,7 +299,7 @@ const drawProjectSchematic = (
       [x + 150, y + h - 65, 'REACT LOOP'],
       [x + w - 160, y + h - 65, 'CITATIONS']
     ] as const;
-    ctx.strokeStyle = 'rgba(225,6,32,0.75)';
+    ctx.strokeStyle = 'rgba(198,40,54,0.85)';
     ctx.lineWidth = 4;
     nodes.forEach(([nx, ny]) => {
       ctx.beginPath();
@@ -307,7 +307,7 @@ const drawProjectSchematic = (
       ctx.lineTo(nx, ny);
       ctx.stroke();
     });
-    drawRoundedRect(ctx, center[0] - 115, center[1] - 38, 230, 76, 38, '#E10620');
+    drawRoundedRect(ctx, center[0] - 115, center[1] - 38, 230, 76, 38, '#C62836');
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 26px "JetBrains Mono", monospace';
     ctx.fillText('RAG CORE', center[0] - 68, center[1] + 9);
@@ -327,7 +327,8 @@ export async function createAdaptiveBillboardTexture(
   data: HighwayMilestoneData,
   resolution: BillboardRenderResolution,
   maxAnisotropy: number
-): Promise<THREE.CanvasTexture | null> {
+): Promise<THREE.Texture | null> {
+  const drawStart = typeof performance !== 'undefined' ? performance.now() : 0;
   if (typeof document !== 'undefined' && 'fonts' in document) {
     try {
       await document.fonts.ready;
@@ -363,7 +364,7 @@ export async function createAdaptiveBillboardTexture(
   ctx.strokeRect(6, 6, LOGICAL_CANVAS_WIDTH - 12, LOGICAL_CANVAS_HEIGHT - 12);
 
   // Signature Left Racing Red Pillar
-  ctx.fillStyle = '#E10620';
+  ctx.fillStyle = '#C62836';
   ctx.fillRect(0, 0, 44, LOGICAL_CANVAS_HEIGHT);
 
   // 2. Top Precision Telemetry Strip (Y: 64..204)
@@ -376,8 +377,8 @@ export async function createAdaptiveBillboardTexture(
   ctx.font = '800 42px "JetBrains Mono", monospace';
   const badgeW = Math.max(520, Math.ceil(ctx.measureText(badgeText).width + 136));
   const badgeX = 3700 - badgeW;
-  drawRoundedRect(ctx, badgeX, 88, badgeW, 84, 18, isDark ? '#171C24' : '#DCE2E8', '#E10620', 3);
-  ctx.fillStyle = '#E10620';
+  drawRoundedRect(ctx, badgeX, 88, badgeW, 84, 18, isDark ? '#171C24' : '#DCE2E8', '#C62836', 3);
+  ctx.fillStyle = '#C62836';
   ctx.beginPath();
   ctx.arc(badgeX + 46, 130, 12, 0, Math.PI * 2);
   ctx.fill();
@@ -415,7 +416,7 @@ export async function createAdaptiveBillboardTexture(
     }
 
     // Minimal Corner Telemetry Reticles
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(px, py, 64, 8);
     ctx.fillRect(px, py, 8, 64);
     ctx.fillRect(px + pw - 64, py + ph - 8, 64, 8);
@@ -429,10 +430,10 @@ export async function createAdaptiveBillboardTexture(
     ctx.font = '900 156px Inter, sans-serif';
     drawTrackedText(ctx, 'SANTHOSH KUMAR M', rx, 410, -2);
 
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(rx, 452, 820, 10);
 
-    ctx.fillStyle = '#FF3548';
+    ctx.fillStyle = '#E85D68';
     ctx.font = '800 50px "JetBrains Mono", monospace';
     ctx.fillText('CYBERSECURITY ENTHUSIAST  ·  COMPUTER SCIENCE ENGINEER', rx, 536);
 
@@ -470,10 +471,10 @@ export async function createAdaptiveBillboardTexture(
     dossierCards.forEach((card, idx) => {
       const cy = 1004 + idx * 194;
       drawRoundedRect(ctx, rx, cy, rw, 166, 20, surfaceColor, borderColor, 2);
-      ctx.fillStyle = '#E10620';
+      ctx.fillStyle = '#C62836';
       ctx.fillRect(rx, cy, 12, 166);
 
-      ctx.fillStyle = '#FF3548';
+      ctx.fillStyle = '#E85D68';
       ctx.font = '800 38px "JetBrains Mono", monospace';
       ctx.fillText(card.label, rx + 46, cy + 62);
 
@@ -499,15 +500,15 @@ export async function createAdaptiveBillboardTexture(
     const lw = 1580;
     const lh = 1316;
     drawRoundedRect(ctx, lx, ly, lw, lh, 28, surfaceColor, borderColor, 2);
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(lx, ly, 14, lh);
 
     ctx.fillStyle = textPrimary;
     ctx.font = '800 66px Inter, sans-serif';
     ctx.fillText('DEGREE & INSTITUTION', lx + 64, ly + 110);
 
-    drawRoundedRect(ctx, lx + 64, ly + 158, 760, 74, 14, '#FFFFFF', '#E10620', 2);
-    ctx.fillStyle = '#E10620';
+    drawRoundedRect(ctx, lx + 64, ly + 158, 760, 74, 14, '#FFFFFF', '#C62836', 2);
+    ctx.fillStyle = '#C62836';
     ctx.font = '800 40px "JetBrains Mono", monospace';
     ctx.fillText('BACHELOR OF ENGINEERING (B.E.)', lx + 92, ly + 209);
 
@@ -529,7 +530,7 @@ export async function createAdaptiveBillboardTexture(
 
     // Highlighted GPA Metric Card
     drawRoundedRect(ctx, lx + 64, ly + 660, lw - 128, 210, 20, '#FFFFFF', borderColor, 2);
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.font = '800 38px "JetBrains Mono", monospace';
     ctx.fillText('VERIFIED ACADEMIC RECORD', lx + 104, ly + 724);
     ctx.fillStyle = '#090B0E';
@@ -552,7 +553,7 @@ export async function createAdaptiveBillboardTexture(
     const rx = 1800;
     const rw = 1900;
     drawRoundedRect(ctx, rx, ly, rw, lh, 28, surfaceColor, borderColor, 2);
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(rx, ly, 14, lh);
 
     ctx.fillStyle = textPrimary;
@@ -648,10 +649,10 @@ export async function createAdaptiveBillboardTexture(
       const qh = 636;
 
       drawRoundedRect(ctx, qx, qy, qw, qh, 26, surfaceColor, borderColor, 2);
-      ctx.fillStyle = idx % 2 === 0 ? '#E10620' : '#090B0E';
+      ctx.fillStyle = idx % 2 === 0 ? '#C62836' : '#090B0E';
       ctx.fillRect(qx, qy, 14, qh);
 
-      drawRoundedRect(ctx, qx + 56, qy + 44, 88, 60, 12, '#E10620');
+      drawRoundedRect(ctx, qx + 56, qy + 44, 88, 60, 12, '#C62836');
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 36px "JetBrains Mono", monospace';
       ctx.fillText(q.num, qx + 76, qy + 87);
@@ -730,7 +731,7 @@ export async function createAdaptiveBillboardTexture(
       const ph = 1316;
 
       drawRoundedRect(ctx, px, py, pw, ph, 28, surfaceColor, borderColor, 2);
-      ctx.fillStyle = idx === 1 ? '#FF3548' : '#E10620';
+      ctx.fillStyle = idx === 1 ? '#9B1C28' : '#C62836';
       ctx.fillRect(px, py, pw, 14);
 
       // Architectural schematic illustration (crisp vector at 4K, domain-specific)
@@ -741,8 +742,8 @@ export async function createAdaptiveBillboardTexture(
       ctx.font = '900 64px Inter, sans-serif';
       ctx.fillText(`${p.num}. ${p.name}`, px + 44, py + 430);
 
-      drawRoundedRect(ctx, px + 44, py + 462, 640, 62, 12, '#FFFFFF', '#E10620', 2);
-      ctx.fillStyle = '#E10620';
+      drawRoundedRect(ctx, px + 44, py + 462, 640, 62, 12, '#FFFFFF', '#C62836', 2);
+      ctx.fillStyle = '#C62836';
       ctx.font = '800 32px "JetBrains Mono", monospace';
       ctx.fillText(p.badge, px + 70, py + 505);
 
@@ -755,7 +756,7 @@ export async function createAdaptiveBillboardTexture(
 
       p.bullets.forEach((b, bIdx) => {
         const by = py + 742 + bIdx * 140;
-        ctx.fillStyle = '#E10620';
+        ctx.fillStyle = '#C62836';
         ctx.beginPath();
         ctx.arc(px + 62, by - 14, 9, 0, Math.PI * 2);
         ctx.fill();
@@ -813,7 +814,7 @@ export async function createAdaptiveBillboardTexture(
       const eh = 1316;
 
       drawRoundedRect(ctx, ex, ey, ew, eh, 28, surfaceColor, borderColor, 2);
-      ctx.fillStyle = idx === 0 ? '#E10620' : '#FF3548';
+      ctx.fillStyle = idx === 0 ? '#C62836' : '#9B1C28';
       ctx.fillRect(ex, ey, 14, eh);
 
       drawRoundedRect(ctx, ex + 64, ey + 52, 88, 60, 12, '#090B0E');
@@ -825,7 +826,7 @@ export async function createAdaptiveBillboardTexture(
       ctx.font = '900 84px Inter, sans-serif';
       ctx.fillText(exp.company, ex + 180, ey + 108);
 
-      ctx.fillStyle = '#E10620';
+      ctx.fillStyle = '#C62836';
       ctx.font = '800 50px "JetBrains Mono", monospace';
       ctx.fillText(exp.role, ex + 64, ey + 196);
 
@@ -836,7 +837,7 @@ export async function createAdaptiveBillboardTexture(
 
       exp.bullets.forEach((b, bIdx) => {
         const by = ey + 404 + bIdx * 212;
-        ctx.fillStyle = '#E10620';
+        ctx.fillStyle = '#C62836';
         ctx.beginPath();
         ctx.arc(ex + 82, by - 14, 10, 0, Math.PI * 2);
         ctx.fill();
@@ -854,7 +855,7 @@ export async function createAdaptiveBillboardTexture(
     ctx.font = '900 132px Inter, sans-serif';
     drawTrackedText(ctx, 'CYBERSECURITY LAB & INVOLVEMENT', 140, 368, -2);
 
-    ctx.fillStyle = '#FF3548';
+    ctx.fillStyle = '#E85D68';
     ctx.font = '700 46px "JetBrains Mono", monospace';
     ctx.fillText('Hands-on Vulnerability Assessment, CTF Challenges & Campus Leadership', 140, 444);
 
@@ -865,7 +866,7 @@ export async function createAdaptiveBillboardTexture(
     const ch = 1120;
 
     drawRoundedRect(ctx, lx, ly, cw, ch, 28, surfaceColor, borderColor, 2);
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(lx, ly, 14, ch);
 
     ctx.fillStyle = '#F2F4F7';
@@ -881,7 +882,7 @@ export async function createAdaptiveBillboardTexture(
 
     labPoints.forEach((b, idx) => {
       const by = ly + 220 + idx * 212;
-      ctx.fillStyle = '#E10620';
+      ctx.fillStyle = '#C62836';
       ctx.beginPath();
       ctx.arc(lx + 82, by - 14, 10, 0, Math.PI * 2);
       ctx.fill();
@@ -893,7 +894,7 @@ export async function createAdaptiveBillboardTexture(
     // Right Panel
     const rx = 1950;
     drawRoundedRect(ctx, rx, ly, cw, ch, 28, surfaceColor, borderColor, 2);
-    ctx.fillStyle = '#FF3548';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(rx, ly, 14, ch);
 
     ctx.fillStyle = '#F2F4F7';
@@ -909,7 +910,7 @@ export async function createAdaptiveBillboardTexture(
 
     clubPoints.forEach((b, idx) => {
       const by = ly + 220 + idx * 212;
-      ctx.fillStyle = '#FF3548';
+      ctx.fillStyle = '#E85D68';
       ctx.beginPath();
       ctx.arc(rx + 82, by - 14, 10, 0, Math.PI * 2);
       ctx.fill();
@@ -920,7 +921,7 @@ export async function createAdaptiveBillboardTexture(
 
     // Bottom Full-Width Interests & Languages Strip
     drawRoundedRect(ctx, 140, 1684, 3560, 148, 22, surfaceColor, borderColor, 2);
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.fillRect(140, 1684, 14, 148);
     ctx.fillStyle = '#FF3548';
     ctx.font = '800 40px "JetBrains Mono", monospace';
@@ -936,7 +937,7 @@ export async function createAdaptiveBillboardTexture(
     ctx.font = '900 132px Inter, sans-serif';
     drawTrackedText(ctx, 'DIRECT CONTACT & DISPATCH TERMINAL', 140, 368, -2);
 
-    ctx.fillStyle = '#E10620';
+    ctx.fillStyle = '#C62836';
     ctx.font = '700 46px "JetBrains Mono", monospace';
     ctx.fillText('Seeking Entry-Level Cybersecurity, SOC Analyst & Software Development Roles', 140, 444);
 
@@ -970,14 +971,14 @@ export async function createAdaptiveBillboardTexture(
       });
     };
 
-    drawChannelPanel(140, 'DIRECT COMMUNICATION CHANNELS', '#E10620', [
+    drawChannelPanel(140, 'DIRECT COMMUNICATION CHANNELS', '#C62836', [
       { label: 'EMAIL ADDRESS', val: 'santhoshkumar160706@gmail.com' },
       { label: 'DIRECT PHONE', val: '+91 9345402493' },
       { label: 'LOCATION', val: 'Namakkal, Tamil Nadu, India' },
       { label: 'AVAILABILITY', val: 'Internships / Entry-Level Cybersecurity & Dev Roles' }
     ]);
 
-    drawChannelPanel(1950, 'VERIFIED DIGITAL PROFILES', '#FF3548', [
+    drawChannelPanel(1950, 'VERIFIED DIGITAL PROFILES', '#C62836', [
       { label: 'LINKEDIN PROFILE', val: 'linkedin.com/in/santhosh-kumar-8681612a4' },
       { label: 'GITHUB REPOSITORY', val: 'github.com/santhoshkumariicse-gif' },
       { label: 'LIVE PORTFOLIO URL', val: 'santhoshkumariicse-gif.github.io/portfolio/' },
@@ -989,7 +990,7 @@ export async function createAdaptiveBillboardTexture(
   ctx.fillStyle = '#14181F';
   ctx.fillRect(0, 1960, LOGICAL_CANVAS_WIDTH, 200);
 
-  ctx.fillStyle = '#E10620';
+  ctx.fillStyle = '#C62836';
   ctx.fillRect(0, 1960, LOGICAL_CANVAS_WIDTH, 5);
 
   ctx.fillStyle = '#F2F4F7';
@@ -1002,7 +1003,7 @@ export async function createAdaptiveBillboardTexture(
     1.5
   );
 
-  ctx.fillStyle = '#FF3548';
+  ctx.fillStyle = '#E85D68';
   ctx.font = '800 42px "JetBrains Mono", monospace';
   ctx.textAlign = 'right';
   ctx.fillText(`KM ${data.km.toFixed(1)} / 7.0  ·  ${resolution.width}×${resolution.height}  ·  VERIFIED`, 3700, 2078);
@@ -1010,7 +1011,23 @@ export async function createAdaptiveBillboardTexture(
 
   ctx.restore();
 
-  const texture = new THREE.CanvasTexture(canvas);
+  // Convert 2D canvas into an async ImageBitmap when supported so WebGL upload avoids a
+  // ~200-300ms synchronous Skia->D3D11 cross-context stall during 4K mipmap generation.
+  let texture: THREE.Texture;
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(canvas);
+      // Release 2D Skia backing store immediately once bitmap is snapshotted
+      canvas.width = 0;
+      canvas.height = 0;
+      texture = new THREE.Texture(bitmap);
+    } catch {
+      texture = new THREE.CanvasTexture(canvas);
+    }
+  } else {
+    texture = new THREE.CanvasTexture(canvas);
+  }
+
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -1018,5 +1035,187 @@ export async function createAdaptiveBillboardTexture(
   texture.anisotropy = Math.min(8, Math.max(1, maxAnisotropy));
   texture.needsUpdate = true;
 
+  if (typeof performance !== 'undefined' && typeof window !== 'undefined') {
+    const perf = ((window as any).__BILLBOARD_PERF__ ||= {
+      cacheHits: 0,
+      cacheMisses: 0,
+      lastDrawMs: 0,
+      lastUploadMs: 0,
+      totalUploadMs: 0
+    });
+    perf.lastDrawMs = Number((performance.now() - drawStart).toFixed(2));
+  }
+
   return texture;
+}
+
+// ── Bounded LRU Texture Cache & Pre-Upload Manager ─────────────────
+interface CachedBillboardEntry {
+  key: string;
+  id: string;
+  tier: BillboardTextureTier;
+  texture: THREE.Texture;
+  refCount: number;
+}
+
+const billboardTextureCache = new Map<string, CachedBillboardEntry>();
+const inflightTexturePromises = new Map<string, Promise<THREE.Texture | null>>();
+const textureKeyLookup = new WeakMap<THREE.Texture, string>();
+
+function disposeTextureResources(texture: THREE.Texture): void {
+  const image = texture.image as { close?: () => void; width?: number; height?: number } | null;
+  if (image && typeof image.close === 'function') {
+    try {
+      image.close();
+    } catch {
+      // Already closed
+    }
+  } else if (image && 'width' in image && typeof HTMLCanvasElement !== 'undefined' && image instanceof HTMLCanvasElement) {
+    image.width = 0;
+    image.height = 0;
+  }
+  texture.dispose();
+}
+
+export function getBillboardTextureCacheKey(id: string, resolution: BillboardRenderResolution): string {
+  return `${id}:${resolution.tier}:${resolution.width}x${resolution.height}`;
+}
+
+export function hasCachedBillboardTexture(id: string, resolution: BillboardRenderResolution): boolean {
+  return billboardTextureCache.has(getBillboardTextureCacheKey(id, resolution));
+}
+
+function getFullResCacheLimit(viewportWidth: number): number {
+  const deviceMem =
+    typeof navigator !== 'undefined' && 'deviceMemory' in navigator
+      ? Number((navigator as any).deviceMemory || 4)
+      : 4;
+  if (deviceMem <= 2 || viewportWidth < 768) return 2;
+  return 4;
+}
+
+function evictOverflowFullResTextures(viewportWidth: number, protectedKeys: Set<string>): void {
+  const maxFullRes = getFullResCacheLimit(viewportWidth);
+  const fullResEntries = Array.from(billboardTextureCache.values()).filter((e) => e.tier !== 'preview');
+  let overflow = fullResEntries.length - maxFullRes;
+  if (overflow <= 0) return;
+
+  for (const entry of fullResEntries) {
+    if (overflow <= 0) break;
+    if (protectedKeys.has(entry.key) || entry.refCount > 0) continue;
+    disposeTextureResources(entry.texture);
+    billboardTextureCache.delete(entry.key);
+    overflow--;
+  }
+}
+
+export function retainBillboardTexture(texture: THREE.Texture | null): void {
+  if (!texture) return;
+  const key = textureKeyLookup.get(texture);
+  if (!key) return;
+  const entry = billboardTextureCache.get(key);
+  if (entry) entry.refCount += 1;
+}
+
+export function releaseBillboardTexture(texture: THREE.Texture | null): void {
+  if (!texture) return;
+  const key = textureKeyLookup.get(texture);
+  if (!key) return;
+  const entry = billboardTextureCache.get(key);
+  if (entry && entry.refCount > 0) {
+    entry.refCount -= 1;
+  }
+}
+
+export async function getOrCreateBillboardTexture(
+  data: HighwayMilestoneData,
+  resolution: BillboardRenderResolution,
+  renderer: THREE.WebGLRenderer,
+  viewportWidth: number,
+  protectedKeys: Set<string>
+): Promise<THREE.Texture | null> {
+  const key = getBillboardTextureCacheKey(data.id, resolution);
+  const perf =
+    typeof window !== 'undefined'
+      ? ((window as any).__BILLBOARD_PERF__ ||= {
+          cacheHits: 0,
+          cacheMisses: 0,
+          lastDrawMs: 0,
+          lastUploadMs: 0,
+          totalUploadMs: 0
+        })
+      : null;
+
+  const existing = billboardTextureCache.get(key);
+  if (existing) {
+    // Refresh LRU recency
+    billboardTextureCache.delete(key);
+    billboardTextureCache.set(key, existing);
+    if (perf) perf.cacheHits += 1;
+    return existing.texture;
+  }
+
+  const inflight = inflightTexturePromises.get(key);
+  if (inflight) {
+    return inflight;
+  }
+
+  if (perf) perf.cacheMisses += 1;
+
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  const promise = createAdaptiveBillboardTexture(data, resolution, maxAnisotropy)
+    .then(async (tex) => {
+      if (!tex) {
+        inflightTexturePromises.delete(key);
+        return null;
+      }
+
+      // Separate CPU 2D paint from GPU texture upload/mipmap generation across a frame boundary
+      if (typeof requestAnimationFrame === 'function') {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      }
+      inflightTexturePromises.delete(key);
+
+      // Eagerly pre-upload & build mipmaps while off the camera arrival critical path
+      const uploadStart = typeof performance !== 'undefined' ? performance.now() : 0;
+      try {
+        renderer.initTexture(tex);
+      } catch {
+        // Safe fallback if context lost
+      }
+      if (perf && typeof performance !== 'undefined') {
+        const elapsed = Number((performance.now() - uploadStart).toFixed(2));
+        perf.lastUploadMs = elapsed;
+        perf.totalUploadMs = Number((perf.totalUploadMs + elapsed).toFixed(2));
+      }
+
+      textureKeyLookup.set(tex, key);
+      billboardTextureCache.set(key, {
+        key,
+        id: data.id,
+        tier: resolution.tier,
+        texture: tex,
+        refCount: 0
+      });
+      evictOverflowFullResTextures(viewportWidth, protectedKeys);
+      return tex;
+    })
+    .catch(() => {
+      inflightTexturePromises.delete(key);
+      return null;
+    });
+
+  inflightTexturePromises.set(key, promise);
+  return promise;
+}
+
+export function disposeBillboardTextureCache(): void {
+  for (const entry of billboardTextureCache.values()) {
+    disposeTextureResources(entry.texture);
+  }
+  billboardTextureCache.clear();
+  inflightTexturePromises.clear();
+  if (typeof window !== 'undefined') {
+    delete (window as any).__BILLBOARD_PERF__;
+  }
 }

@@ -35,14 +35,13 @@ const VERIFIED_PROJECTS: MilestoneProjectItem[] = [
     name: 'LorryBook / RDA Logistics',
     badge: 'Full-Stack Fleet Platform',
     desc: 'Transport route logistics and driver queue platform with automated dispatch and trip logging.',
-    tags: ['React', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'REST API'],
-    githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
-    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
+    tags: ['Python', 'PostgreSQL', 'FastAPI', 'REST APIs', 'Leaflet'],
+    githubUrl: 'https://github.com/santhoshkumariicse-gif/rda',
     image: 'assets/portfolio/billboards/km4a-lorrybook-telemetry.jpg',
     features: [
       'Real-time driver queue management',
       'Geofenced gate check-in triggers',
-      'Automated trip sheet calculation'
+      'Digital proof-of-delivery reconciliation'
     ]
   },
   {
@@ -50,29 +49,27 @@ const VERIFIED_PROJECTS: MilestoneProjectItem[] = [
     name: 'NexusATS',
     badge: 'Applicant Tracking Engine',
     desc: 'Modern applicant tracking and resume screening system with blind evaluation pipelines.',
-    tags: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL', 'Tailwind CSS'],
+    tags: ['Python', 'FastAPI', 'SQLite', 'JSON Schema', 'HTML/CSS'],
     githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
-    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
     image: 'assets/portfolio/billboards/km4b-nexusats-telemetry.jpg',
     features: [
-      'Automated PDF resume parser',
+      'Automated structured resume parser',
       'Blind demographic masking filter',
-      'Custom candidate evaluation scorecards'
+      'Stage-gate candidate evaluation workflow'
     ]
   },
   {
     id: 'recall-ai',
     name: 'Recall AI',
-    badge: 'Agentic RAG Prototype',
-    desc: 'Autonomous multi-agent document analysis engine with Pinecone/Qdrant vector retrieval and citation validation.',
-    tags: ['Python', 'FastAPI', 'LangChain', 'OpenAI', 'Pinecone', 'React'],
-    githubUrl: 'https://github.com/santhoshkumariicse-gif/portfolio',
-    demoUrl: 'https://santhoshkumariicse-gif.github.io/portfolio/',
+    badge: 'Contextual Knowledge Assistant',
+    desc: 'Local knowledge assistant exploring semantic chunking, vector embeddings, and contextual retrieval.',
+    tags: ['Python', 'Vector Retrieval', 'Semantic Embeddings', 'JSON'],
+    githubUrl: 'https://github.com/santhoshkumariicse-gif/iqoo-hackathon',
     image: 'assets/portfolio/billboards/km4c-recallai-telemetry.jpg',
     features: [
-      'Hierarchical document vector chunking',
-      'Citation verification mechanism',
-      'Multi-agent consensus synthesis'
+      'Sliding window semantic chunking',
+      'Vector similarity lookup prototype',
+      'Offline local JSON document store'
     ]
   }
 ];
@@ -88,7 +85,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'ABOUT ME',
     subtitle: 'Computer Science Student & Security Enthusiast',
     codeName: 'OVERVIEW // PROFILE',
-    accentColor: '#FF3548',
+    accentColor: '#C62836',
     tagline: 'Computer Science Engineering undergraduate with hands-on exposure to vulnerability assessment, web application security testing, and Python tooling.',
     statBadge: { label: 'ACADEMIC STANDING', value: 'GPA: 7.2' },
     bulletPoints: [
@@ -109,7 +106,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Academic Foundations',
     subtitle: 'B.E. in Computer Science & Engineering',
     codeName: 'ACADEMIC // CREDENTIALS',
-    accentColor: '#E10620',
+    accentColor: '#C62836',
     tagline: 'Rigorous coursework in ethical hacking, networking protocols, and systems programming at Gnanamani College of Technology.',
     statBadge: { label: 'EXPECTED DEGREE', value: 'B.E. CSE (2027)' },
     bulletPoints: [
@@ -131,7 +128,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Technical Competencies',
     subtitle: 'Demonstrated Engineering & Security Skills',
     codeName: 'COMPETENCY // MATRIX',
-    accentColor: '#FF3548',
+    accentColor: '#C62836',
     tagline: 'Verified technical proficiencies across programming languages, security assessment concepts, and systems.',
     statBadge: { label: 'SPECIALIZATION', value: 'SECURITY & DEV' },
     bulletPoints: [
@@ -153,7 +150,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Featured Projects',
     subtitle: 'Production & Prototype Architectures',
     codeName: 'ENGINEERING // CASE STUDIES',
-    accentColor: '#E10620',
+    accentColor: '#C62836',
     tagline: 'Practical software solutions engineered with React, TypeScript, Python FastAPI, and PostgreSQL.',
     statBadge: { label: 'VERIFIED BUILDS', value: '3 PLATFORMS' },
     bulletPoints: [
@@ -174,7 +171,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Work Experience',
     subtitle: 'Software Development Internships',
     codeName: 'INDUSTRY // TENURE',
-    accentColor: '#FF3548',
+    accentColor: '#C62836',
     tagline: 'Verified software engineering and scripting internships at Cybernaut (Karur) and ELITA (Bangalore).',
     statBadge: { label: 'VERIFIED ROLES', value: '2 INTERNSHIPS' },
     bulletPoints: [
@@ -194,7 +191,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Security Labs & Interests',
     subtitle: 'Hands-on CTFs & Collegiate Involvement',
     codeName: 'SECURITY // LABS & CTF',
-    accentColor: '#E10620',
+    accentColor: '#C62836',
     tagline: 'Hands-on security testing in lab environments, Capture The Flag competitions, and cybersecurity research.',
     statBadge: { label: 'CAMPUS ROLE', value: 'CYBER CLUB' },
     bulletPoints: [
@@ -216,7 +213,7 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     title: 'Connect & Inquire',
     subtitle: 'Direct Communication Channels',
     codeName: 'DISPATCH // GET IN TOUCH',
-    accentColor: '#FF3548',
+    accentColor: '#C62836',
     tagline: 'Currently open to entry-level cybersecurity roles, software development opportunities, and security internships.',
     statBadge: { label: 'WORK STATUS', value: 'AVAILABLE' },
     bulletPoints: [

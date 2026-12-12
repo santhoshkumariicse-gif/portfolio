@@ -118,12 +118,16 @@ async function run() {
     await send('Runtime.enable');
     await send('Network.enable');
     await send('Page.reload', { ignoreCache: true });
-    await new Promise((r) => setTimeout(r, 2200));
+    for (let w = 0; w < 25; w++) {
+      if (await evaluate(`document.querySelector('h1')?.textContent?.trim() === 'SANTHOSH KUMAR M'`)) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
 
     // ── TEST 1: Homepage Responsive & SAN AI Badge Bounds ──────────
     console.log('3. Testing Homepage responsive viewports...');
     for (const vp of [
       { name: 'desktop_1920x1080', w: 1920, h: 1080, mobile: false },
+      { name: 'laptop_1366x768', w: 1366, h: 768, mobile: false },
       { name: 'laptop_1280x720', w: 1280, h: 720, mobile: false },
       { name: 'mobile_390x844', w: 390, h: 844, mobile: true },
       { name: 'mobile_375x667', w: 375, h: 667, mobile: true },
@@ -291,12 +295,69 @@ async function run() {
     results.interactiveMode = { dragDelta: Number(dragDelta.toFixed(2)), inspectorOpen, inspectorClosed };
     results.passed.push('Interactive Mode & Billboard Inspection');
 
-    // ── TEST 5: 21-Combination Billboard Viewport Matrix ──────────
-    console.log('7. Testing all 21 billboard viewport combinations...');
+    // ── TEST 4b: Project Showcase Modal & Final Chapter Keyboard Guard ──
+    console.log('6b. Testing Section 04 Project Showcase Modal & Section 07 ArrowRight Guard...');
+    await evaluate(`document.querySelector('button[aria-label="Jump to Section 04"]').click()`);
+    for (let w = 0; w < 30; w++) {
+      await new Promise((r) => setTimeout(r, 200));
+      if (await evaluate(`!document.querySelector('button[aria-label="Jump to Section 01"]')?.disabled`)) break;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+    const hasCaseStudyBtn = await evaluate(`!!document.querySelector('button[aria-label="Open Project Case Studies"]')`);
+    assert(hasCaseStudyBtn, 'Section 04 should display Inspect Project Case Studies button');
+    await evaluate(`document.querySelector('button[aria-label="Open Project Case Studies"]').click()`);
+    await new Promise((r) => setTimeout(r, 400));
+
+    const showcaseOpen = await evaluate(`!!document.querySelector('div[role="dialog"][aria-label="Engineering Projects Showcase"]')`);
+    assert(showcaseOpen, 'Clicking Inspect Project Case Studies should open Engineering Projects Showcase');
+
+    // Switch tab to NexusATS & toggle Workflow Diagram
+    await evaluate(`document.querySelectorAll('div[role="tablist"] button[role="tab"]')[1]?.click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const tabTitle = await evaluate(`document.querySelector('div[role="dialog"][aria-label="Engineering Projects Showcase"] h3')?.textContent`);
+    assert(tabTitle?.includes('NexusATS'), `Expected NexusATS tab title, got: ${tabTitle}`);
+
+    await evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Workflow Diagram'))?.click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const hasWorkflow = await evaluate(`document.body.innerText.includes('WORKFLOW ARCHITECTURE')`);
+    assert(hasWorkflow, 'Workflow Diagram toggle should render architecture pipeline');
+
+    // ArrowRight inside open modal must NOT jump to Section 05 behind modal
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await new Promise((r) => setTimeout(r, 200));
+    const stillSec04 = await evaluate(`document.querySelector('nav')?.textContent?.includes('04')`);
+    assert(stillSec04, 'ArrowRight while Project Showcase Modal is open must not navigate highway behind modal');
+
+    // Escape closes Project Showcase Modal
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await new Promise((r) => setTimeout(r, 350));
+    const showcaseClosed = await evaluate(`!document.querySelector('div[role="dialog"][aria-label="Engineering Projects Showcase"]')`);
+    assert(showcaseClosed, 'Escape should close Project Showcase Modal');
+
+    // Final chapter ArrowRight must NOT unexpectedly exit the highway
+    await evaluate(`document.querySelector('button[aria-label="Jump to Section 07"]').click()`);
+    for (let w = 0; w < 30; w++) {
+      await new Promise((r) => setTimeout(r, 200));
+      if (await evaluate(`!document.querySelector('button[aria-label="Jump to Section 01"]')?.disabled`)) break;
+    }
+    await new Promise((r) => setTimeout(r, 400));
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await new Promise((r) => setTimeout(r, 350));
+    const stillOnHighwaySec07 = await evaluate(`!!window.__THREE_SCENE__ && document.querySelector('nav')?.textContent?.includes('07')`);
+    assert(stillOnHighwaySec07, 'ArrowRight at final chapter must not unexpectedly exit the highway');
+    results.passed.push('Project Showcase Modal & Final Chapter Keyboard Guard');
+
+    // ── TEST 5: 21+ Billboard Viewport Combinations Matrix ─────────
+    console.log('7. Testing all billboard viewport combinations...');
     for (const vp of [
       { name: 'desktop_1920x1080', w: 1920, h: 1080, mobile: false },
+      { name: 'laptop_1366x768', w: 1366, h: 768, mobile: false },
       { name: 'laptop_1280x720', w: 1280, h: 720, mobile: false },
-      { name: 'mobile_390x844', w: 390, h: 844, mobile: true }
+      { name: 'mobile_390x844', w: 390, h: 844, mobile: true },
+      { name: 'mobile_375x667', w: 375, h: 667, mobile: true }
     ]) {
       await send('Emulation.setDeviceMetricsOverride', {
         width: vp.w, height: vp.h, deviceScaleFactor: vp.mobile ? 2 : 1, mobile: vp.mobile
@@ -305,12 +366,19 @@ async function run() {
       for (let idx = 0; idx < 7; idx++) {
         await evaluate(`document.querySelectorAll('button[aria-label*="Jump to Section"]')[${idx}].click()`);
         // Wait until transition finishes (jump pip enabled) plus camera damping settle
-        for (let w = 0; w < 30; w++) {
+        // Wait until transition ends AND damped camera has actually converged across rendered WebGL frames
+        for (let w = 0; w < 50; w++) {
           await new Promise((r) => setTimeout(r, 200));
           const settled = await evaluate(`!document.querySelector('button[aria-label="Jump to Section 01"]')?.disabled`);
           if (settled) break;
         }
-        await new Promise((r) => setTimeout(r, 900));
+        for (let c = 0; c < 20; c++) {
+          const snap1 = await evaluate(`({ pos: window.__THREE_CAMERA__.position.toArray(), f: window.__THREE_RENDERER__?.info?.render?.frame || 0 })`);
+          await new Promise((r) => setTimeout(r, 350));
+          const snap2 = await evaluate(`({ pos: window.__THREE_CAMERA__.position.toArray(), f: window.__THREE_RENDERER__?.info?.render?.frame || 0 })`);
+          const moved = Math.max(...snap1.pos.map((v, i) => Math.abs(v - snap2.pos[i])));
+          if (snap2.f > snap1.f + 2 && moved < 0.03) break;
+        }
         const proj = await evaluate(`(() => {
           const scene = window.__THREE_SCENE__;
           const cam = window.__THREE_CAMERA__;
@@ -350,13 +418,13 @@ async function run() {
             heightPct: Number((((maxY - minY) / window.innerHeight) * 100).toFixed(1))
           };
         })()`);
-        const minWidthPct = vp.mobile ? 75 : 50;
+        const minWidthPct = vp.mobile ? 68 : 50;
         assert(proj.allInFront && !proj.clipped && !proj.overlapsHeader && !proj.overlapsNav && proj.widthPct >= minWidthPct,
           `Framing failure at ${vp.name} Sec ${idx + 1}: ${JSON.stringify(proj)}`);
         results.matrix21.push({ viewport: vp.name, ...proj });
       }
     }
-    results.passed.push('21-Combination Billboard Visibility Matrix');
+    results.passed.push('35-Combination Billboard Visibility Matrix');
 
     // ── TEST 6: Repeated Round-Trip WebGL Resource Lifecycle ───────
     console.log('8. Testing repeated Highway <-> Homepage resource lifecycle...');

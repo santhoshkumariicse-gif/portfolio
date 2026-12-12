@@ -1,11 +1,15 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, lazy, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Volume2, VolumeX, FastForward, Sparkles } from 'lucide-react';
-import { AICore, AIConversationPanel, useSanAI } from '../../ai';
+import { AICore, useSanAI } from '../../ai';
 import { SoundFX } from '../../utils/SoundFX';
+
+const AIConversationPanel = lazy(() =>
+  import('../../ai/AIConversationPanel').then((m) => ({ default: m.AIConversationPanel }))
+);
 
 interface CinematicPlanetProps {
   isWarping: boolean;
@@ -87,7 +91,7 @@ const CinematicPlanet: React.FC<CinematicPlanetProps> = ({ isWarping }) => {
           <sphereGeometry args={[8.35, 32, 32]} />
           <meshStandardMaterial
             color="#090B0E"
-            emissive="#E10620"
+            emissive="#C62836"
             emissiveIntensity={0.15}
             transparent
             opacity={0.2}
@@ -100,7 +104,7 @@ const CinematicPlanet: React.FC<CinematicPlanetProps> = ({ isWarping }) => {
           <ringGeometry args={[10.2, 13.2, 64]} />
           <meshStandardMaterial
             color="#090B0E"
-            emissive="#E10620"
+            emissive="#C62836"
             emissiveIntensity={0.5}
             side={THREE.DoubleSide}
             transparent
@@ -113,7 +117,7 @@ const CinematicPlanet: React.FC<CinematicPlanetProps> = ({ isWarping }) => {
       {/* Sculpted Studio Telemetry Lighting */}
       <directionalLight position={[25, 35, 25]} intensity={1.1} color="#FFFFFF" />
       <pointLight position={[30, 20, 40]} color="#FFFFFF" intensity={0.9} distance={130} />
-      <pointLight position={[-35, -20, -45]} color="#E10620" intensity={1.2} distance={140} />
+      <pointLight position={[-35, -20, -45]} color="#C62836" intensity={1.2} distance={140} />
       <ambientLight intensity={0.65} color="#DCE2E8" />
     </group>
   );
@@ -130,13 +134,25 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
   const [isWarping, setIsWarping] = useState(false);
   const [warpProgress, setWarpProgress] = useState(0);
   const warpIntervalRef = useRef<number | null>(null);
-  const { announce, isMuted, toggleMute } = useSanAI();
+  const { announce, isMuted, toggleMute, isExpanded } = useSanAI();
+  const [hasOpenedAI, setHasOpenedAI] = useState(false);
+
+  React.useEffect(() => {
+    if (isExpanded) {
+      setHasOpenedAI(true);
+    }
+  }, [isExpanded]);
 
   React.useEffect(() => {
     return () => {
       if (warpIntervalRef.current !== null) {
         window.clearInterval(warpIntervalRef.current);
         warpIntervalRef.current = null;
+      }
+      if (typeof window !== 'undefined') {
+        delete (window as any).__HOMEPAGE_RENDERER__;
+        delete (window as any).__HOMEPAGE_SCENE__;
+        delete (window as any).__HOMEPAGE_CAMERA__;
       }
     };
   }, []);
@@ -213,16 +229,16 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
         >
           <circle cx="400" cy="400" r="380" fill="none" stroke="#87919D" strokeWidth="0.8" strokeDasharray="6 12" opacity="0.4" />
           <circle cx="400" cy="400" r="300" fill="none" stroke="#090B0E" strokeWidth="1" strokeDasharray="24 16" opacity="0.3" />
-          <circle cx="400" cy="400" r="220" fill="none" stroke="#E10620" strokeWidth="1" opacity="0.35" />
+          <circle cx="400" cy="400" r="220" fill="none" stroke="#C62836" strokeWidth="1" opacity="0.35" />
         </svg>
       </div>
 
-      {/* 3. Top Clean Light Automotive Header Bar */}
-      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 border-b border-[rgba(9,11,14,0.12)] bg-[#F2F4F7]/90 backdrop-blur-md shadow-sm">
+      {/* 3. Top Clean Light Automotive Header Bar (Opaque) */}
+      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4 border-b border-[rgba(9,11,14,0.14)] bg-[#F2F4F7] shadow-sm">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#E10620] shadow-[0_0_8px_#E10620]" />
-          <span className="text-[10px] sm:text-xs font-mono font-black tracking-widest text-black uppercase">
-            SANTHOSH KUMAR M <span className="text-[#626C78] hidden sm:inline font-normal">· 2026 PORTFOLIO</span>
+          <span className="w-2 h-2 rounded-full bg-[#C62836] shadow-[0_0_8px_#C62836]" aria-hidden="true" />
+          <span className="text-[11px] sm:text-xs font-mono font-black tracking-widest text-[#090B0E] uppercase">
+            SANTHOSH KUMAR M <span className="text-[#4E5763] hidden sm:inline font-normal">· 2026 PORTFOLIO</span>
           </span>
         </div>
 
@@ -231,10 +247,11 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
           <button
             type="button"
             onClick={toggleMute}
-            className={`p-2 rounded-lg border text-xs transition-all backdrop-blur-md shadow-sm ${
+            aria-pressed={!isMuted}
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border text-xs transition-colors active:scale-[0.96] shadow-sm ${
               !isMuted
-                ? 'bg-[#E10620]/15 border-[#E10620] text-[#E10620]'
-                : 'bg-[#F2F4F7] border-[rgba(9,11,14,0.12)] text-[#626C78] hover:text-[#090B0E] hover:border-[#E10620]'
+                ? 'bg-[#C62836] border-[#9B1C28] text-white hover:bg-[#A61F2B]'
+                : 'bg-[#DCE2E8] border-[rgba(9,11,14,0.16)] text-[#090B0E] hover:bg-[#C9D0D8] hover:border-[#C62836]'
             }`}
             title={isMuted ? 'Unmute Sound' : 'Mute Sound'}
             aria-label={isMuted ? 'Unmute Sound' : 'Mute Sound'}
@@ -246,35 +263,35 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
 
       {/* 4. Center Presentation Hero */}
       {!isWarping && (
-        <main className="pointer-events-auto absolute inset-0 z-20 flex flex-col items-center justify-end pb-4 sm:pb-8 p-3 sm:p-4 text-center">
+        <main className="pointer-events-auto absolute inset-0 z-20 flex flex-col items-center justify-end pb-3 sm:pb-8 p-3 sm:p-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="relative max-w-xl w-full flex flex-col items-center space-y-2 sm:space-y-3 px-4 py-3.5 sm:px-8 sm:py-5 rounded-2xl bg-[#F2F4F7] border border-[rgba(9,11,14,0.14)] shadow-[0_12px_36px_rgba(9,11,14,0.12)] overflow-hidden"
+            className="relative max-w-xl w-full flex flex-col items-center space-y-2 sm:space-y-3 px-4 py-3.5 sm:px-8 sm:py-5 rounded-2xl bg-[#F2F4F7] border border-[rgba(9,11,14,0.16)] shadow-[0_12px_36px_rgba(9,11,14,0.14)] overflow-hidden"
             style={{ backgroundColor: '#F2F4F7' }}
           >
             {/* Top Racing Red Accent Bar */}
-            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#A9081A] via-[#E10620] to-[#FF3548]" />
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#C62836]" />
 
             {/* Technical Status Pill */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-[#DCE2E8] border border-[rgba(9,11,14,0.12)] text-black text-[9px] sm:text-[11px] font-mono font-bold uppercase tracking-wider">
-              <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#E10620]" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-[#DCE2E8] border border-[rgba(9,11,14,0.14)] text-[#090B0E] text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider">
+              <Sparkles className="w-3 h-3 text-[#C62836]" aria-hidden="true" />
               <span>INTERACTIVE 3D PRESENTATION</span>
             </div>
 
-            {/* Developer Identity Heading - 100% READABLE BOLD BLACK */}
+            {/* Developer Identity Heading - 100% READABLE BOLD OBSIDIAN */}
             <h1 className="text-xl sm:text-3xl md:text-[38px] font-black tracking-tight text-[#090B0E] uppercase font-sans leading-tight select-text text-center sm:whitespace-nowrap">
               SANTHOSH KUMAR M
             </h1>
 
-            {/* Subheading / Profession from Resume - CRISP BOLD BLACK */}
-            <div className="text-[9px] sm:text-xs font-mono text-[#090B0E] font-bold tracking-wide sm:tracking-widest uppercase text-center leading-relaxed max-w-sm sm:max-w-none">
+            {/* Subheading / Profession from Resume - CRISP BOLD OBSIDIAN */}
+            <div className="text-[10px] sm:text-xs font-mono text-[#090B0E] font-bold tracking-wide sm:tracking-widest uppercase text-center leading-relaxed max-w-sm sm:max-w-none">
               CYBERSECURITY ENTHUSIAST · COMPUTER SCIENCE ENGINEER
             </div>
 
             {/* Clear, Non-Redundant Recruiter Narrative - HIGH CONTRAST */}
-            <p className="text-[11px] sm:text-sm text-[#171B20] font-sans max-w-md leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-[#171B20] font-sans max-w-md leading-relaxed font-medium">
               B.E. Computer Science student at Gnanamani College of Technology (GPA: 7.2, Exp. 2027). Specializing in web application security, vulnerability assessment, and Python automation.
             </p>
 
@@ -283,10 +300,10 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
               <button
                 type="button"
                 onClick={handleViewJourney}
-                className="w-full px-6 sm:px-8 py-2.5 sm:py-3 bg-[#E10620] hover:bg-[#FF3548] text-white rounded-xl font-bold text-xs sm:text-sm uppercase tracking-widest shadow-[0_4px_20px_rgba(225,6,32,0.35)] hover:shadow-[0_4px_28px_rgba(255,53,72,0.5)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 border border-[#FF3548]"
+                className="w-full min-h-[44px] px-6 sm:px-8 py-2.5 sm:py-3 bg-[#C62836] hover:bg-[#A61F2B] active:scale-[0.96] text-white rounded-xl font-bold text-xs sm:text-sm uppercase tracking-widest shadow-[0_4px_18px_rgba(198,40,54,0.32)] transition-all flex items-center justify-center gap-2 border border-[#9B1C28]"
                 title="Launch the 3D Highway Experience"
               >
-                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current text-white" />
+                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current text-white" aria-hidden="true" />
                 <span>VIEW JOURNEY</span>
               </button>
             </div>
@@ -294,47 +311,47 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
         </main>
       )}
 
-      {/* 5. CINEMATIC TRANSITION SEQUENCE (Active upon clicking VIEW JOURNEY) */}
+      {/* 5. CINEMATIC TRANSITION SEQUENCE (Solid Ice Grey, Zero Glassmorphism) */}
       <AnimatePresence>
         {isWarping && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-auto absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#DCE2E8]/95 backdrop-blur-xl p-6 text-center select-none"
+            className="pointer-events-auto absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#DCE2E8] p-6 text-center select-none"
           >
             {/* Warp Telemetry & Title Display */}
             <div className="relative max-w-xl w-full flex flex-col items-center space-y-6">
               {/* Status Telemetry */}
-              <div className="flex items-center gap-2 text-[#E10620] text-xs font-black tracking-widest uppercase animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-[#E10620] shadow-[0_0_8px_#E10620]" />
+              <div className="flex items-center gap-2 text-[#C62836] text-xs font-black tracking-widest uppercase">
+                <span className="w-2 h-2 rounded-full bg-[#C62836] animate-pulse" aria-hidden="true" />
                 <span>SAN AI // ENGAGING HIGHWAY TELEMETRY</span>
               </div>
 
               {/* Grand Reveal Title */}
               <motion.div
-                initial={{ scale: 0.85, opacity: 0 }}
+                initial={{ scale: 0.94, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.45 }}
                 className="space-y-2"
               >
-                <h2 className="text-3xl sm:text-5xl font-black text-black tracking-widest uppercase font-sans">
+                <h2 className="text-3xl sm:text-5xl font-black text-[#090B0E] tracking-widest uppercase font-sans">
                   THE ROAD OF SANTHOSH
                 </h2>
-                <div className="text-xs sm:text-sm text-black font-mono tracking-widest font-bold">
+                <div className="text-xs sm:text-sm text-[#090B0E] font-mono tracking-widest font-bold">
                   POWERED BY SAN AI // INITIALIZING KM 0
                 </div>
               </motion.div>
 
               {/* Sequential Road Luminaire Activation Progress Bar */}
-              <div className="w-full max-w-md bg-black/10 h-2.5 rounded-full overflow-hidden border border-[rgba(9,11,14,0.12)]">
+              <div className="w-full max-w-md bg-[#C9D0D8] h-2.5 rounded-full overflow-hidden border border-[rgba(9,11,14,0.16)]">
                 <div
-                  className="h-full bg-gradient-to-r from-[#A9081A] via-[#E10620] to-[#FF3548] transition-all duration-75 shadow-[0_0_12px_#E10620]"
+                  className="h-full bg-[#C62836] transition-all duration-75"
                   style={{ width: `${warpProgress}%` }}
                 />
               </div>
 
-              <div className="text-[10px] text-[#626C78] tracking-wider font-mono">
+              <div className="text-[11px] text-[#171B20] tracking-wider font-mono font-bold tabular-nums">
                 SEQUENTIAL LUMINAIRE IGNITION: {warpProgress}%
               </div>
 
@@ -342,10 +359,10 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
               <button
                 type="button"
                 onClick={handleSkipTransition}
-                className="mt-4 px-4 py-1.5 bg-[#F2F4F7] hover:bg-[#C9D0D8] text-[#090B0E] rounded-lg text-xs font-bold uppercase tracking-wider border border-[rgba(9,11,14,0.12)] transition-all flex items-center gap-1.5 shadow-sm"
+                className="mt-4 min-h-[44px] px-5 py-2 bg-[#F2F4F7] hover:bg-[#C9D0D8] active:scale-[0.96] text-[#090B0E] rounded-lg text-xs font-bold uppercase tracking-wider border border-[rgba(9,11,14,0.18)] hover:border-[#C62836] transition-colors flex items-center gap-2 shadow-sm"
               >
                 <span>Skip Transition</span>
-                <FastForward className="w-3.5 h-3.5" />
+                <FastForward className="w-3.5 h-3.5 text-[#C62836]" aria-hidden="true" />
               </button>
             </div>
           </motion.div>
@@ -357,8 +374,12 @@ export const UniverseHomepage: React.FC<UniverseHomepageProps> = ({
         <AICore size={72} />
       </div>
 
-      {/* 7. SAN AI Interactive Dialogue Panel */}
-      <AIConversationPanel />
+      {/* 7. SAN AI Interactive Dialogue Panel (loaded on demand when expanded) */}
+      {hasOpenedAI && (
+        <Suspense fallback={null}>
+          <AIConversationPanel />
+        </Suspense>
+      )}
     </div>
   );
 };

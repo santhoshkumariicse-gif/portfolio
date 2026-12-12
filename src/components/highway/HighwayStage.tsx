@@ -12,12 +12,16 @@ import { HIGHWAY_SPLINE } from './HighwaySpline';
 
 const AtmosphericCloudBands: React.FC = () => {
   const groupRef = useRef<THREE.Group>(null);
+  const phaseRef = useRef(0);
+  const { isJourneyPaused } = useHighwayState();
 
-  useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    groupRef.current.position.x += delta * 0.32;
+  useFrame((_state, delta) => {
+    if (!groupRef.current || isJourneyPaused) return;
+    const dt = Math.min(delta, 0.05);
+    phaseRef.current += dt;
+    groupRef.current.position.x += dt * 0.32;
     if (groupRef.current.position.x > 24) groupRef.current.position.x = -24;
-    groupRef.current.position.y = 55 + Math.sin(state.clock.elapsedTime * 0.08) * 1.2;
+    groupRef.current.position.y = 55 + Math.sin(phaseRef.current * 0.08) * 1.2;
   });
 
   return (
@@ -34,29 +38,29 @@ const AtmosphericCloudBands: React.FC = () => {
 
 const RoadDustMotes: React.FC = () => {
   const pointsRef = useRef<THREE.Points>(null);
+  const phaseRef = useRef(0);
   const particleCount = 60;
+  const { isJourneyPaused } = useHighwayState();
 
   const positions = useMemo(() => {
     const pos = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      const t = Math.random();
+      const t = (i / particleCount);
       const pt = HIGHWAY_SPLINE.getPointAt(t);
-      pos[i * 3] = pt.x + (Math.random() - 0.5) * 18;
-      pos[i * 3 + 1] = pt.y + 0.6 + Math.random() * 4.0;
-      pos[i * 3 + 2] = pt.z + (Math.random() - 0.5) * 18;
+      const r1 = Math.sin(i * 31.7 + 2.1);
+      const r2 = Math.cos(i * 17.3 + 0.9);
+      pos[i * 3] = pt.x + r1 * 9.0;
+      pos[i * 3 + 1] = pt.y + 0.6 + Math.abs(r2) * 3.8;
+      pos[i * 3 + 2] = pt.z + r2 * 9.0;
     }
     return pos;
   }, []);
 
-  useFrame((state) => {
-    if (!pointsRef.current) return;
-    const geom = pointsRef.current.geometry;
-    const posAttr = geom.attributes.position;
-    const arr = posAttr.array as Float32Array;
-    for (let i = 0; i < particleCount; i++) {
-      arr[i * 3 + 1] += Math.sin(state.clock.elapsedTime * 0.5 + i) * 0.003;
-    }
-    posAttr.needsUpdate = true;
+  // Animate group Y transform instead of rewriting GPU vertex buffer every frame
+  useFrame((_state, delta) => {
+    if (!pointsRef.current || isJourneyPaused) return;
+    phaseRef.current += Math.min(delta, 0.05);
+    pointsRef.current.position.y = Math.sin(phaseRef.current * 0.45) * 0.14;
   });
 
   return (
@@ -182,7 +186,7 @@ const HighwayStageContent: React.FC<HighwayStageProps> = ({ onReturnToUniverse }
             fallback={
               <mesh position={[0, 2, 0]}>
                 <boxGeometry args={[1, 1, 1]} />
-                <meshBasicMaterial color="#E10620" wireframe />
+                <meshBasicMaterial color="#C62836" wireframe />
               </mesh>
             }
           >

@@ -63,6 +63,7 @@ export const SanAIProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     window.speechSynthesis.onvoiceschanged = updateVoices;
 
     return () => {
+      window.speechSynthesis.onvoiceschanged = null;
       window.speechSynthesis.cancel();
     };
   }, []);

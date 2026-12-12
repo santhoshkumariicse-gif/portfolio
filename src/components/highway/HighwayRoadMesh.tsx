@@ -245,10 +245,10 @@ export const HighwayRoadMesh: React.FC = () => {
 
       {/* 4. Controlled Racing Red Directional Edge Indicator Rails */}
       <mesh geometry={laserRailLeftGeom}>
-        <meshBasicMaterial color="#E10620" side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#C62836" side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={laserRailRightGeom}>
-        <meshBasicMaterial color="#E10620" side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#C62836" side={THREE.DoubleSide} />
       </mesh>
 
       {/* 5. Left and Right Guardrails - Carbon Black */}
@@ -280,7 +280,7 @@ export const HighwayRoadMesh: React.FC = () => {
           {/* Racing Red Telemetry Line across beam */}
           <mesh position={[0, 11.0, 0.35]}>
             <planeGeometry args={[18.0, 0.12]} />
-            <meshBasicMaterial color="#E10620" />
+            <meshBasicMaterial color="#C62836" />
           </mesh>
         </group>
       ))}

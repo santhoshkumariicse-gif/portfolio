@@ -6,6 +6,7 @@ type MuteListener = (muted: boolean) => void;
 class SoundFXEngine {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = true; // Default muted for browser autoplay policy compliance
+  private isHighwayActive: boolean = false;
   private masterGain: GainNode | null = null;
   private highwayAmbientAudio: HTMLAudioElement | null = null;
   private whooshAudio: HTMLAudioElement | null = null;
@@ -40,6 +41,16 @@ class SoundFXEngine {
     }
   }
 
+  public setHighwayActive(active: boolean) {
+    this.isHighwayActive = active;
+    if (!active) {
+      this.stopHighwayAmbient();
+      this.stopEffectAudio();
+    } else if (!this.isMuted) {
+      this.playHighwayAmbient();
+    }
+  }
+
   public setMuted(muted: boolean, startAmbientIfUnmuted = false) {
     this.isMuted = muted;
     if (this.masterGain && this.ctx) {
@@ -48,7 +59,7 @@ class SoundFXEngine {
     if (muted) {
       this.stopHighwayAmbient();
       this.stopEffectAudio();
-    } else if (startAmbientIfUnmuted) {
+    } else if (startAmbientIfUnmuted || this.isHighwayActive) {
       this.playHighwayAmbient();
     }
     this.notifyListeners();

@@ -58,13 +58,10 @@ export const HighwayStateProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const unsubscribe = SoundFX.subscribe((muted) => {
       setIsMuted(muted);
     });
-    if (!SoundFX.getMuted()) {
-      SoundFX.playHighwayAmbient();
-    }
+    SoundFX.setHighwayActive(true);
     return () => {
       unsubscribe();
-      SoundFX.stopHighwayAmbient();
-      SoundFX.stopEffectAudio();
+      SoundFX.setHighwayActive(false);
     };
   }, []);
 

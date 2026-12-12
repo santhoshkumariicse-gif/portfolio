@@ -37,6 +37,17 @@ export const AIConversationPanel: React.FC = () => {
     }
   }, [messages, isExpanded]);
 
+  useEffect(() => {
+    if (!isExpanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        toggleExpand();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isExpanded, toggleExpand]);
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputVal.trim()) return;
@@ -63,39 +74,40 @@ export const AIConversationPanel: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.95 }}
           transition={{ duration: 0.25 }}
-          className="fixed bottom-4 right-4 z-50 w-[94vw] sm:w-[420px] max-h-[580px] h-[82vh] flex flex-col rounded-xl bg-[#F2F4F7]/95 border border-[rgba(9,11,14,0.12)] backdrop-blur-xl shadow-[0_20px_50px_rgba(9,11,14,0.15)] overflow-hidden"
+          className="fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] sm:w-[420px] max-h-[580px] h-[82dvh] flex flex-col rounded-xl bg-[#F2F4F7] border border-[rgba(9,11,14,0.16)] shadow-[0_20px_50px_rgba(9,11,14,0.18)] overflow-hidden"
           role="dialog"
+          aria-modal="true"
           aria-label="SAN AI Interactive Assistant"
         >
           {/* Top Racing Red Accent Edge */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#A9081A] via-[#E10620] to-[#FF3548]" />
+          <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#C62836]" />
 
           {/* Panel Header */}
-          <div className="p-3.5 bg-[#DCE2E8] border-b border-[rgba(9,11,14,0.12)] flex items-center justify-between gap-2">
+          <div className="p-3.5 bg-[#DCE2E8] border-b border-[rgba(9,11,14,0.14)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#E10620] animate-pulse shadow-[0_0_8px_#E10620]" />
+              <span className="w-2 h-2 rounded-full bg-[#C62836] animate-pulse shadow-[0_0_8px_#C62836]" />
               <div>
-                <span className="font-mono text-xs font-bold text-[#E10620] block">
+                <span className="font-mono text-xs font-bold text-[#C62836] block">
                   SAN AI // COPILOT TELEMETRY
                 </span>
-                <span className="font-mono text-[9px] text-[#626C78] flex items-center gap-1 font-semibold">
-                  <Compass className="w-2.5 h-2.5 text-[#E10620]" />
+                <span className="font-mono text-[10px] text-[#171B20] flex items-center gap-1 font-semibold">
+                  <Compass className="w-2.5 h-2.5 text-[#C62836]" />
                   <span>ZONE: {activeZoneId.toUpperCase()}</span>
                 </span>
               </div>
             </div>
 
             {/* Controls: Mute, Stop Speaking, Minimize, Close */}
-            <div className="flex items-center gap-1.5 text-[#626C78]">
+            <div className="flex items-center gap-1.5 text-[#090B0E]">
               {state === 'speaking' && (
                 <button
                   type="button"
                   onClick={interruptSpeech}
-                  className="px-2 py-0.5 rounded text-[9px] font-mono bg-[#E10620]/15 border border-[#E10620]/40 text-[#E10620] hover:bg-[#E10620]/25 flex items-center gap-1"
+                  className="px-2 py-1 rounded text-[10px] font-mono bg-[#C62836] text-white hover:bg-[#A61F2B] active:scale-[0.96] flex items-center gap-1 font-bold transition-colors"
                   title="Stop speaking"
                   aria-label="Stop speech playback"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E10620] animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                   <span>HALT</span>
                 </button>
               )}
@@ -103,27 +115,28 @@ export const AIConversationPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="p-1.5 hover:text-[#E10620] hover:bg-black/5 rounded transition-colors"
+                aria-pressed={!isMuted}
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:text-[#C62836] hover:bg-[#C9D0D8] rounded-md transition-colors active:scale-[0.96]"
                 title={isMuted ? 'Unmute voice synthesis' : 'Mute voice synthesis'}
                 aria-label={isMuted ? 'Unmute voice' : 'Mute voice'}
               >
-                {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#E10620]" />}
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#C62836]" />}
               </button>
 
               <button
                 type="button"
                 onClick={toggleExpand}
-                className="p-1.5 hover:text-[#090B0E] hover:bg-black/5 rounded transition-colors"
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:text-[#090B0E] hover:bg-[#C9D0D8] rounded-md transition-colors active:scale-[0.96]"
                 title="Minimize assistant window"
                 aria-label="Minimize"
               >
-                <Minimize2 className="w-3.5 h-3.5" />
+                <Minimize2 className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={toggleExpand}
-                className="p-1.5 hover:text-[#090B0E] hover:bg-black/5 rounded transition-colors"
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:text-white hover:bg-[#C62836] rounded-md transition-colors active:scale-[0.96]"
                 title="Close assistant window"
                 aria-label="Close"
               >
@@ -133,7 +146,7 @@ export const AIConversationPanel: React.FC = () => {
           </div>
 
           {/* Messages Scroll Area */}
-          <div className="flex-1 p-4 overflow-y-auto space-y-3 font-sans text-xs custom-scrollbar bg-[#F2F4F7]">
+          <div className="flex-1 p-4 overflow-y-auto overscroll-contain space-y-3 font-sans text-xs custom-scrollbar bg-[#F2F4F7]">
             {messages.map((m) => {
               const isAi = m.sender === 'san-ai';
               return (
@@ -161,8 +174,8 @@ export const AIConversationPanel: React.FC = () => {
             })}
 
             {state === 'processing' && (
-              <div className="flex items-center gap-2 text-xs font-mono text-[#E10620] p-2 bg-[#DCE2E8] border border-[rgba(9,11,14,0.10)] rounded">
-                <span className="w-2 h-2 rounded-full bg-[#E10620] animate-ping" />
+              <div className="flex items-center gap-2 text-xs font-mono text-[#C62836] p-2 bg-[#DCE2E8] border border-[rgba(9,11,14,0.12)] rounded">
+                <span className="w-2 h-2 rounded-full bg-[#C62836] animate-ping" />
                 <span>Processing query against verified knowledge base...</span>
               </div>
             )}
@@ -171,13 +184,13 @@ export const AIConversationPanel: React.FC = () => {
           </div>
 
           {/* Quick Command Chips */}
-          <div className="px-3 py-2 bg-[#DCE2E8]/70 border-t border-[rgba(9,11,14,0.10)] flex items-center gap-1.5 overflow-x-auto select-none">
+          <div className="px-3 py-2 bg-[#DCE2E8] border-t border-[rgba(9,11,14,0.12)] flex items-center gap-1.5 overflow-x-auto select-none">
             {quickPrompts.map((prompt, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => sendMessage(prompt)}
-                className="px-2.5 py-1 whitespace-nowrap rounded-md bg-[#F2F4F7] border border-[rgba(9,11,14,0.10)] hover:border-[#E10620] hover:text-[#E10620] text-[10px] font-mono text-[#171B20] font-medium transition-colors shadow-2xs"
+                className="px-2.5 py-1.5 whitespace-nowrap rounded-md bg-[#F2F4F7] border border-[rgba(9,11,14,0.14)] hover:border-[#C62836] hover:text-[#C62836] active:scale-[0.96] text-[10px] font-mono text-[#090B0E] font-semibold transition-colors shadow-xs"
               >
                 {prompt}
               </button>
@@ -185,14 +198,15 @@ export const AIConversationPanel: React.FC = () => {
           </div>
 
           {/* Input & Voice Controls */}
-          <form onSubmit={handleSend} className="p-3 bg-[#DCE2E8] border-t border-[rgba(9,11,14,0.12)] flex items-center gap-2">
+          <form onSubmit={handleSend} className="p-3 bg-[#DCE2E8] border-t border-[rgba(9,11,14,0.14)] flex items-center gap-2">
             <button
               type="button"
               onClick={toggleListening}
-              className={`p-2.5 rounded-lg border transition-all ${
+              aria-pressed={state === 'listening'}
+              className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border transition-colors active:scale-[0.96] ${
                 state === 'listening'
-                  ? 'bg-[#E10620] text-white border-[#FF3548] shadow-[0_0_12px_rgba(225,6,32,0.6)]'
-                  : 'bg-[#F2F4F7] border-[rgba(9,11,14,0.12)] text-[#090B0E] hover:text-[#E10620] hover:border-[#E10620]'
+                  ? 'bg-[#C62836] text-white border-[#9B1C28]'
+                  : 'bg-[#F2F4F7] border-[rgba(9,11,14,0.14)] text-[#090B0E] hover:text-[#C62836] hover:border-[#C62836]'
               }`}
               title="Click to speak (voice command)"
               aria-label="Toggle voice input"
@@ -205,13 +219,14 @@ export const AIConversationPanel: React.FC = () => {
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               placeholder={state === 'listening' ? 'Listening to speech...' : 'Ask SAN AI about Santhosh...'}
-              className="flex-1 min-h-[38px] px-3 bg-[#F2F4F7] border border-[rgba(9,11,14,0.12)] rounded-lg text-xs font-sans text-[#090B0E] focus:outline-none focus:border-[#E10620] placeholder:text-[#626C78]"
+              aria-label="Ask SAN AI about Santhosh"
+              className="flex-1 min-h-[40px] px-3 bg-[#F2F4F7] border border-[rgba(9,11,14,0.16)] rounded-lg text-base sm:text-xs font-sans text-[#090B0E] placeholder:text-[#626C78]"
             />
 
             <button
               type="submit"
               disabled={!inputVal.trim()}
-              className="p-2.5 bg-[#E10620] text-white rounded-lg disabled:opacity-30 disabled:pointer-events-none hover:bg-[#FF3548] font-bold transition-all shadow-[0_4px_12px_rgba(225,6,32,0.35)] border border-[#FF3548]"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center bg-[#C62836] text-white rounded-lg disabled:opacity-40 disabled:pointer-events-none hover:bg-[#A61F2B] active:scale-[0.96] font-bold transition-colors border border-[#9B1C28]"
               aria-label="Send message"
             >
               <Send className="w-4 h-4 text-white" />
@@ -219,12 +234,12 @@ export const AIConversationPanel: React.FC = () => {
           </form>
 
           {/* Footer Telemetry Bar */}
-          <div className="px-3 py-1 bg-[#DCE2E8] text-[8px] font-mono text-[#626C78] flex items-center justify-between border-t border-[rgba(9,11,14,0.08)]">
+          <div className="px-3 py-1.5 bg-[#DCE2E8] text-[9px] font-mono text-[#171B20] flex items-center justify-between border-t border-[rgba(9,11,14,0.10)]">
             <span className="flex items-center gap-1 font-semibold">
-              <Terminal className="w-2.5 h-2.5 text-[#E10620]" />
+              <Terminal className="w-2.5 h-2.5 text-[#C62836]" />
               <span>LOCAL KNOWLEDGE ENGINE // NO DATA EXPOSURE</span>
             </span>
-            <span className="font-semibold">VERIFIED PORTFOLIO DATA</span>
+            <span className="font-semibold">VERIFIED DATA</span>
           </div>
         </motion.div>
       )}

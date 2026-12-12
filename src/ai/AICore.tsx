@@ -12,24 +12,24 @@ export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => 
   const shouldReduceMotion = useReducedMotion();
 
   const themeColors = {
-    idle: { primary: '#E10620', glow: 'rgba(225, 6, 32, 0.45)', status: 'ONLINE // TELEMETRY_CORE' },
-    listening: { primary: '#FF3548', glow: 'rgba(255, 53, 72, 0.65)', status: 'LISTENING // AUDIO_IN' },
+    idle: { primary: '#C62836', glow: 'rgba(198, 40, 54, 0.45)', status: 'ONLINE // TELEMETRY_CORE' },
+    listening: { primary: '#D93B49', glow: 'rgba(217, 59, 73, 0.65)', status: 'LISTENING // AUDIO_IN' },
     processing: { primary: '#C9D0D8', glow: 'rgba(201, 208, 216, 0.5)', status: 'PROCESSING // TELEMETRY' },
-    speaking: { primary: '#FF3548', glow: 'rgba(255, 53, 72, 0.75)', status: 'TRANSMITTING // SPEECH_OUT' },
-    navigation: { primary: '#E10620', glow: 'rgba(225, 6, 32, 0.65)', status: 'ROUTING // SECTOR_LOCK' },
-    error: { primary: '#A9081A', glow: 'rgba(169, 8, 26, 0.8)', status: 'ALERT // ANOMALY' }
+    speaking: { primary: '#D93B49', glow: 'rgba(217, 59, 73, 0.75)', status: 'TRANSMITTING // SPEECH_OUT' },
+    navigation: { primary: '#C62836', glow: 'rgba(198, 40, 54, 0.65)', status: 'ROUTING // SECTOR_LOCK' },
+    error: { primary: '#9B1C28', glow: 'rgba(155, 28, 40, 0.8)', status: 'ALERT // ANOMALY' }
   }[state];
 
   const waveformBars = [12, 24, 18, 30, 22, 14, 28, 16];
 
   return (
-    <div
+    <button
+      type="button"
       onClick={toggleExpand}
       style={{ width: size, height: size }}
-      className={`relative flex items-center justify-center cursor-pointer select-none group ${className}`}
-      role="button"
-      tabIndex={0}
+      className={`relative flex items-center justify-center cursor-pointer select-none group rounded-full bg-transparent border-0 p-0 active:scale-[0.96] transition-transform ${className}`}
       aria-label="Toggle SAN AI Assistant Interface"
+      aria-expanded={isExpanded}
       title="Click to open SAN AI Assistant"
     >
       {/* 1. Ambient Background Glow Aura */}
@@ -121,8 +121,7 @@ export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => 
           shouldReduceMotion
             ? undefined
             : {
-                scale: state === 'speaking' || state === 'listening' ? [1, 1.15, 1] : [1, 1.05, 1],
-                opacity: [0.85, 1, 0.85]
+                scale: state === 'speaking' || state === 'listening' ? [1, 1.12, 1] : [1, 1.04, 1]
               }
         }
         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
@@ -132,17 +131,17 @@ export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => 
           backgroundColor: themeColors.primary,
           boxShadow: `0 0 20px ${themeColors.primary}`
         }}
-        className="rounded-full flex flex-col items-center justify-center text-[#F2F4F7] font-mono font-extrabold text-[10px] tracking-wider z-20"
+        className="rounded-full flex flex-col items-center justify-center text-white font-mono font-extrabold text-[10px] tracking-wider z-20"
       >
         <span>SAN</span>
       </motion.div>
 
       {/* Status Pill Tag Underneath when not expanded (right-aligned to stay inside viewport at all widths) */}
       {!isExpanded && (
-        <div className="absolute -bottom-5 right-0 whitespace-nowrap px-2 py-0.5 rounded-sm bg-[#F2F4F7]/95 border border-[rgba(9,11,14,0.12)] font-mono text-[8px] text-[#090B0E] font-bold shadow-xs">
+        <div className="absolute -bottom-5 right-0 whitespace-nowrap px-2 py-0.5 rounded bg-[#F2F4F7] border border-[rgba(9,11,14,0.16)] font-mono text-[9px] text-[#090B0E] font-bold shadow-sm">
           {themeColors.status}
         </div>
       )}
-    </div>
+    </button>
   );
 };

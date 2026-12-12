@@ -76,7 +76,7 @@ export const HighwaySectionCard: React.FC = () => {
     <aside
       aria-label={`Active Portfolio Section: ${currentSection.title}`}
       aria-live="polite"
-      className="pointer-events-auto mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[980px] h-[min(68vh,680px)] sm:h-[min(66vh,680px)] overflow-hidden rounded-[18px] border border-[rgba(9,11,14,0.16)] bg-[#F2F4F7]/[0.97] backdrop-blur-2xl shadow-[0_24px_70px_rgba(9,11,14,0.24)] font-sans"
+      className="pointer-events-auto mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[980px] h-[min(68vh,680px)] sm:h-[min(66vh,680px)] overflow-hidden rounded-[18px] border border-[rgba(9,11,14,0.16)] bg-[#F2F4F7] shadow-[0_24px_70px_rgba(9,11,14,0.24)] font-sans"
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -87,7 +87,7 @@ export const HighwaySectionCard: React.FC = () => {
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           className="h-full flex flex-col"
         >
-          <header className="shrink-0 h-[68px] px-4 sm:px-6 flex items-center justify-between border-b border-[rgba(9,11,14,0.12)] bg-[#DCE2E8]/90">
+          <header className="shrink-0 h-[68px] px-4 sm:px-6 flex items-center justify-between border-b border-[rgba(9,11,14,0.12)] bg-[#DCE2E8]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-lg bg-[#090B0E] text-[#FF3548] border border-[rgba(255,53,72,0.35)] flex items-center justify-center shrink-0">
                 <SectionIcon className="w-4 h-4" />

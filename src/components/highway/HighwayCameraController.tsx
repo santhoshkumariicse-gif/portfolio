@@ -15,6 +15,7 @@ export const HighwayCameraController: React.FC = () => {
     isJourneyPaused,
     currentSectionIndex,
     experienceMode,
+    inspectedSectionIndex,
     markPointerDrag
   } = useHighwayState();
 
@@ -79,7 +80,7 @@ export const HighwayCameraController: React.FC = () => {
     const dom = gl.domElement;
     if (!dom) return;
 
-    if (experienceMode !== 'interactive') {
+    if (experienceMode !== 'interactive' || inspectedSectionIndex !== null) {
       dom.style.touchAction = 'pan-y';
       dragStateRef.current.active = false;
       return;
@@ -158,7 +159,7 @@ export const HighwayCameraController: React.FC = () => {
       dom.removeEventListener('pointercancel', onPointerUp);
       dom.removeEventListener('wheel', onWheel);
     };
-  }, [gl, experienceMode, markPointerDrag]);
+  }, [gl, experienceMode, inspectedSectionIndex, markPointerDrag]);
 
   // Update mobile/desktop FOV cleanly even if resized while paused
   useEffect(() => {

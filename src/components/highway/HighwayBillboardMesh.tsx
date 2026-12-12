@@ -6,85 +6,162 @@ import { HIGHWAY_SPLINE } from './HighwaySpline';
 import { useHighwayState } from './HighwayStateContext';
 import { SoundFX } from '../../utils/SoundFX';
 import {
+  disposeBillboardTextureCache,
   getAdaptiveResolution,
-  createAdaptiveBillboardTexture
+  getBillboardTextureCacheKey,
+  getOrCreateBillboardTexture,
+  hasCachedBillboardTexture,
+  releaseBillboardTexture,
+  retainBillboardTexture
 } from './billboardTextureRenderer';
 
 interface SingleBillboardProps {
   data: HighwayMilestoneData;
   billboardIndex: number;
+  protectedKeys: Set<string>;
   onSelect: (data: HighwayMilestoneData) => void;
 }
 
-const SingleBillboard: React.FC<SingleBillboardProps> = ({ data, billboardIndex, onSelect }) => {
+const scheduleIdleWork = (cb: () => void, delayMs = 60): (() => void) => {
+  let cancelled = false;
+  let idleId: number | null = null;
+  const ric =
+    typeof globalThis !== 'undefined' && typeof (globalThis as any).requestIdleCallback === 'function'
+      ? (globalThis as any).requestIdleCallback.bind(globalThis)
+      : null;
+  const cic =
+    typeof globalThis !== 'undefined' && typeof (globalThis as any).cancelIdleCallback === 'function'
+      ? (globalThis as any).cancelIdleCallback.bind(globalThis)
+      : null;
+
+  const timer = globalThis.setTimeout(() => {
+    if (cancelled) return;
+    if (ric) {
+      idleId = ric(
+        () => {
+          idleId = null;
+          if (!cancelled) cb();
+        },
+        { timeout: 140 }
+      );
+    } else {
+      cb();
+    }
+  }, delayMs);
+
+  return () => {
+    cancelled = true;
+    globalThis.clearTimeout(timer);
+    if (idleId !== null && cic) {
+      cic(idleId);
+    }
+  };
+};
+
+const SingleBillboard: React.FC<SingleBillboardProps> = ({
+  data,
+  billboardIndex,
+  protectedKeys,
+  onSelect
+}) => {
   const meshRef = useRef<THREE.Group>(null);
   const accentTrimRef = useRef<THREE.Mesh>(null);
   const scaleTargetRef = useRef(new THREE.Vector3(1, 1, 1));
-  const textureRef = useRef<THREE.CanvasTexture | null>(null);
+  const textureRef = useRef<THREE.Texture | null>(null);
+  const loadedKeyRef = useRef<string | null>(null);
   const displayMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const [hovered, setHovered] = useState(false);
-  const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
   const { camera, gl, size } = useThree();
-  const { currentSection, currentSectionIndex } = useHighwayState();
+  const { currentSection, currentSectionIndex, isTransitioning } = useHighwayState();
 
   const isActive = Math.abs(currentSection.km - data.km) < 0.45;
-  const isInActiveWindow = Math.abs(currentSectionIndex - billboardIndex) <= 1;
+  const distFromCurrent = Math.abs(currentSectionIndex - billboardIndex);
+  const isInActiveWindow = distFromCurrent <= 1;
+
+  useEffect(() => {
+    if (isTransitioning && hovered) {
+      setHovered(false);
+      document.body.style.cursor = 'auto';
+    }
+  }, [isTransitioning, hovered]);
 
   // Quantize viewport bucket so minor resize jitter doesn't churn textures
+  const resolutionBucket = size.width >= 1440 ? 'desktop' : size.width >= 768 ? 'laptop' : 'mobile';
   const resolution = useMemo(
     () => getAdaptiveResolution(size.width, isInActiveWindow),
-    [size.width >= 1440 ? 'desktop' : size.width >= 768 ? 'laptop' : 'mobile', isInActiveWindow]
+    [resolutionBucket, isInActiveWindow]
   );
 
-  // Lazy adaptive-resolution CanvasTexture generation & strict disposal
+  // Cache-backed, staggered idle-prewarmed Texture acquisition (zero blank frames)
+  const resolvedKey = getBillboardTextureCacheKey(data.id, resolution);
   useEffect(() => {
+    if (loadedKeyRef.current === resolvedKey && textureRef.current) {
+      return;
+    }
+
     let isMounted = true;
-    const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
+    const isCachedHit = hasCachedBillboardTexture(data.id, resolution);
 
-    createAdaptiveBillboardTexture(data, resolution, maxAnisotropy).then((nextTexture) => {
-      if (!nextTexture) return;
-      if (!isMounted) {
-        nextTexture.dispose();
-        return;
-      }
-      if (textureRef.current && textureRef.current !== nextTexture) {
-        textureRef.current.dispose();
-      }
-      textureRef.current = nextTexture;
-      setTexture(nextTexture);
+    const runLoad = () => {
+      if (!isMounted) return;
+      getOrCreateBillboardTexture(data, resolution, gl, size.width, protectedKeys).then((nextTexture) => {
+        if (!isMounted || !nextTexture) return;
+        const prevTex = textureRef.current;
+        if (prevTex !== nextTexture) {
+          retainBillboardTexture(nextTexture);
+          releaseBillboardTexture(prevTex);
+        }
+        loadedKeyRef.current = resolvedKey;
+        textureRef.current = nextTexture;
+        setTexture(nextTexture);
 
-      if (typeof window !== 'undefined') {
-        const reg = ((window as any).__BILLBOARD_TEXTURES__ ||= {});
-        reg[data.id] = {
-          width: resolution.width,
-          height: resolution.height,
-          tier: resolution.tier
-        };
+        if (typeof window !== 'undefined') {
+          const reg = ((window as any).__BILLBOARD_TEXTURES__ ||= {});
+          reg[data.id] = {
+            width: resolution.width,
+            height: resolution.height,
+            tier: resolution.tier
+          };
+        }
+      });
+    };
+
+    // Prioritize active billboard & cache hits; defer background/adjacent generation until camera settles
+    let cancelScheduled: (() => void) | null = null;
+    if (isCachedHit || billboardIndex === currentSectionIndex) {
+      runLoad();
+    } else if (!isTransitioning) {
+      if (billboardIndex === currentSectionIndex + 1) {
+        cancelScheduled = scheduleIdleWork(runLoad, 320);
+      } else if (isInActiveWindow) {
+        cancelScheduled = scheduleIdleWork(runLoad, 700);
+      } else {
+        cancelScheduled = scheduleIdleWork(runLoad, 220 + billboardIndex * 110);
       }
-    });
+    }
 
     return () => {
       isMounted = false;
+      if (cancelScheduled) cancelScheduled();
     };
-  }, [data, resolution.width, resolution.height, resolution.tier, gl]);
+  }, [data, resolvedKey, resolution.width, resolution.height, resolution.tier, gl, size.width, billboardIndex, currentSectionIndex, isInActiveWindow, isTransitioning, protectedKeys]);
 
-  // Ensure Three.js material binds & recompiles cleanly whenever texture changes or upgrades
+  // Sync map props on texture swap without triggering redundant shader recompilation
   useEffect(() => {
     if (displayMatRef.current && texture) {
       displayMatRef.current.map = texture;
       displayMatRef.current.emissiveMap = texture;
-      displayMatRef.current.needsUpdate = true;
     }
   }, [texture]);
 
-  // Final cleanup on component unmount
+  // Final cleanup on component unmount (texture disposal handled centrally by cache on stage unmount)
   useEffect(() => {
     return () => {
       document.body.style.cursor = 'auto';
-      if (textureRef.current) {
-        textureRef.current.dispose();
-        textureRef.current = null;
-      }
+      releaseBillboardTexture(textureRef.current);
+      loadedKeyRef.current = null;
+      textureRef.current = null;
       if (typeof window !== 'undefined' && (window as any).__BILLBOARD_TEXTURES__) {
         delete (window as any).__BILLBOARD_TEXTURES__[data.id];
       }
@@ -122,6 +199,7 @@ const SingleBillboard: React.FC<SingleBillboardProps> = ({ data, billboardIndex,
 
   useFrame((_state, delta) => {
     if (!meshRef.current) return;
+    const dt = Math.min(delta, 0.05);
     const dist = camera.position.distanceTo(meshRef.current.position);
     const isNearby = dist < 75;
 
@@ -129,13 +207,14 @@ const SingleBillboard: React.FC<SingleBillboardProps> = ({ data, billboardIndex,
       const trimMat = accentTrimRef.current.material as THREE.MeshBasicMaterial;
       if (trimMat) {
         const targetOpacity = isActive || hovered ? 0.85 : isNearby ? 0.45 : 0.22;
-        trimMat.opacity = THREE.MathUtils.damp(trimMat.opacity, targetOpacity, 6, delta);
+        trimMat.opacity = THREE.MathUtils.damp(trimMat.opacity, targetOpacity, 6, dt);
       }
     }
 
     const targetScale = hovered ? 1.02 : isActive ? 1.01 : 1.0;
     scaleTargetRef.current.set(targetScale, targetScale, targetScale);
-    meshRef.current.scale.lerp(scaleTargetRef.current, delta * 8);
+    const scaleAlpha = 1.0 - Math.exp(-8.0 * dt);
+    meshRef.current.scale.lerp(scaleTargetRef.current, scaleAlpha);
   });
 
   const handleClick = (e: any) => {
@@ -185,7 +264,7 @@ const SingleBillboard: React.FC<SingleBillboardProps> = ({ data, billboardIndex,
       <mesh ref={accentTrimRef} position={[0, 0, -0.14]}>
         <planeGeometry args={[width + 0.52, height + 0.52]} />
         <meshBasicMaterial
-          color="#E10620"
+          color="#C62836"
           transparent
           opacity={0.45}
           side={THREE.DoubleSide}
@@ -301,6 +380,41 @@ export const HighwayBillboardsMesh: React.FC<HighwayBillboardsMeshProps> = ({ on
     () => DETAILED_HIGHWAY_MILESTONES.filter((m) => m.id !== 'km-0'),
     []
   );
+  const { currentSectionIndex, isTransitioning } = useHighwayState();
+  const { gl, size } = useThree();
+
+  // Protect currently active/adjacent texture keys from LRU cache eviction
+  const protectedKeys = useMemo(() => {
+    const set = new Set<string>();
+    billboards.forEach((b, idx) => {
+      const inWindow = Math.abs(idx - currentSectionIndex) <= 1;
+      const res = getAdaptiveResolution(size.width, inWindow);
+      set.add(getBillboardTextureCacheKey(b.id, res));
+    });
+    return set;
+  }, [billboards, currentSectionIndex, size.width]);
+
+  // Idle lookahead prewarm for n+2 on settled desktop/laptop so consecutive Next presses hit VRAM
+  useEffect(() => {
+    if (isTransitioning || size.width < 768) return;
+    const lookaheadIdx = currentSectionIndex + 2;
+    if (lookaheadIdx >= billboards.length) return;
+    const targetMilestone = billboards[lookaheadIdx];
+    const targetRes = getAdaptiveResolution(size.width, true);
+    if (hasCachedBillboardTexture(targetMilestone.id, targetRes)) return;
+
+    const cancelIdle = scheduleIdleWork(() => {
+      getOrCreateBillboardTexture(targetMilestone, targetRes, gl, size.width, protectedKeys);
+    }, 1050);
+    return cancelIdle;
+  }, [billboards, currentSectionIndex, isTransitioning, gl, size.width, protectedKeys]);
+
+  // Dispose entire billboard texture cache when leaving HighwayStage
+  useEffect(() => {
+    return () => {
+      disposeBillboardTextureCache();
+    };
+  }, []);
 
   return (
     <group name="HighwayMilestoneBillboards">
@@ -309,6 +423,7 @@ export const HighwayBillboardsMesh: React.FC<HighwayBillboardsMeshProps> = ({ on
           key={milestone.id}
           data={milestone}
           billboardIndex={idx}
+          protectedKeys={protectedKeys}
           onSelect={onSelectMilestone}
         />
       ))}
