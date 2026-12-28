@@ -5,9 +5,10 @@ import { useSanAI } from './SanAIProvider';
 export interface AICoreProps {
   size?: number; // default 96
   className?: string;
+  compact?: boolean; // optional compact mode without wide status pill
 }
 
-export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => {
+export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '', compact = false }) => {
   const { state, isExpanded, toggleExpand } = useSanAI();
   const shouldReduceMotion = useReducedMotion();
 
@@ -137,7 +138,7 @@ export const AICore: React.FC<AICoreProps> = ({ size = 96, className = '' }) => 
       </motion.div>
 
       {/* Status Pill Tag Underneath when not expanded (right-aligned to stay inside viewport at all widths) */}
-      {!isExpanded && (
+      {!isExpanded && !compact && (
         <div className="absolute -bottom-5 right-0 whitespace-nowrap px-2 py-0.5 rounded bg-[#F2F4F7] border border-[rgba(9,11,14,0.16)] font-mono text-[9px] text-[#090B0E] font-bold shadow-sm">
           {themeColors.status}
         </div>
